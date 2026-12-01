@@ -1,0 +1,193 @@
+\newpage
+\section{QSVT for Big Data}
+
+This chapter answers RQ4. It first writes five data tasks as polynomials, then tests two of them, and finally counts what the degree leaves out.
+
+\subsection{Data Tasks as Polynomials}
+
+\Needspace{15\baselineskip}
+{\small
+\begin{longtable}{|L{0.20}|L{0.175}|L{0.19}|L{0.23}|L{0.20}|}
+\caption[Data tasks through QSVT]{Data tasks through QSVT. Quantum costs are queries and assume a block-encoding; classical costs are arithmetic operations for dense data unless stated.} \label{tab:tasks}\\
+\hline
+\textbf{Task} & \textbf{Matrix job} & \textbf{Polynomial} & \textbf{Quantum queries} & \textbf{Classical cost} \\ \hline
+\endfirsthead
+\hline
+\textbf{Task} & \textbf{Matrix job} & \textbf{Polynomial} & \textbf{Quantum queries} & \textbf{Classical cost} \\ \hline
+\endhead
+Search & Mark $M$ of $N$ rows & $T_{2k+1}$ or fixed-point & $\bigO(\sqrt{N/M})$ & $\bigO(N/M)$ queries expected \\ \hline
+Statistics & Estimate a mean & Grover with phase estimation & $\bigO(1/\varepsilon)$ & $\bigO(1/\varepsilon^2)$ samples \\ \hline
+Regression & $\beta=X^{+}y$ & smoothed $1/x$ & $\bigO(\kappa\log(\kappa/\varepsilon))$ per attempt & $\bigO(nd^2)$ \\ \hline
+PCA & Project on $\sigma>\tau$ & smoothed step & $\bigO(\tfrac1\delta\log\tfrac1\varepsilon)$ & $\bigO(ndk)$ \\ \hline
+Recommendation & Sample a low-rank matrix & singular value filter & polylogarithmic in $mn$, with QRAM & polylogarithmic in $mn$ (Tang) \\ \hline
+\end{longtable}
+}
+
+\subsection{Regression} \label{sec:regression}
+
+Let $X$ be an $n\times d$ data matrix with full column rank, scaled so that its singular values lie in $[1/\kappa,1]$, and $y$ a response vector. The matrix is not square, so it is embedded in the Hermitian dilation \eqref{eq:dilation}, of size $n+d$ (Figure~\ref{fig:dilation}). The function $g_\kappa$ and its interpolant are odd and vanish at zero, so the zero eigenvalues of $H$ are harmless and
+\begin{equation}
+g_\kappa(H)\begin{pmatrix}y\\0\end{pmatrix}
+=\begin{pmatrix}0\\ \sum_jg_\kappa(\sigma_j)\,v_j\,u_j^{\mathsf T}y\end{pmatrix}
+\approx\begin{pmatrix}0\\ X^{+}y/(2\kappa)\end{pmatrix}.
+\label{eq:regression}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.28]
+  \draw[qink] (0,0) rectangle (12,12); \node at (6,6) {$0$};
+  \draw[fill=qsoft,draw=qblue,thick] (12,0) rectangle (16,12); \node at (14,6) {$X$};
+  \draw[fill=qsoft,draw=qblue,thick] (0,-4) rectangle (12,0); \node at (6,-2) {$X^{\mathsf T}$};
+  \draw[qink] (12,-4) rectangle (16,0); \node at (14,-2) {$0$};
+  \node[above,font=\footnotesize] at (6,12) {12 samples}; \node[above,font=\footnotesize] at (14,12) {4 features};
+  \node[left,font=\small] at (-0.5,4) {$H=$};
+  \draw[flow] (17.5,4)--(21,4) node[midway,above,font=\footnotesize] {$g_\kappa$};
+  \draw[fill=qwarm,draw=qorange] (22.5,0) rectangle (24,12); \node[rotate=90] at (23.25,6) {$y$};
+  \draw[qink] (22.5,-4) rectangle (24,0); \node at (23.25,-2) {$0$};
+  \node at (25.7,4) {$\longmapsto$};
+  \draw[qink] (27.5,0) rectangle (29,12); \node at (28.25,6) {$0$};
+  \draw[fill=qwarm,draw=qorange,thick] (27.5,-4) rectangle (29,0); \node[right,font=\small] at (29.3,-2) {$X^{+}y/(2\kappa)$};
+\end{tikzpicture}
+\caption[The Hermitian dilation of a regression problem]{The Hermitian dilation turns a $12\times4$ regression into a $16\times16$ Hermitian problem: four system qubits and one ancilla.}
+\label{fig:dilation}
+\end{figure}
+
+With $n=12$, $d=4$ and $\kappa=4$, the demonstration gives degree 53 and a relative error of $2.21\cdot10^{-3}$ against NumPy's least-squares routine (Table~\ref{tab:beta}). Table~\ref{tab:regression} gives the stored runs at three condition numbers; they use different random data from the demonstration, so the value at $\kappa=4$ is $2.35\cdot10^{-3}$ there. Both are below the criterion $10^{-2}$.
+
+\Needspace{10\baselineskip}
+{\small
+\begin{longtable}{|C{0.28}|C{0.175}|C{0.175}|C{0.175}|C{0.19}|}
+\caption{Regression coefficients at $\kappa=4$ (demonstration run).} \label{tab:beta}\\
+\hline
+ & $\beta_1$ & $\beta_2$ & $\beta_3$ & $\beta_4$ \\ \hline
+\endfirsthead
+\hline
+ & $\beta_1$ & $\beta_2$ & $\beta_3$ & $\beta_4$ \\ \hline
+\endhead
+Polynomial, degree 53 & $-1.2095$ & $0.0504$ & $0.5808$ & $0.1894$ \\ \hline
+Least squares & $-1.2098$ & $0.0506$ & $0.5782$ & $0.1908$ \\ \hline
+\end{longtable}
+}
+
+\Needspace{12\baselineskip}
+{\small
+\begin{longtable}{|C{0.13}|C{0.25}|C{0.16}|C{0.22}|C{0.235}|}
+\caption{Regression at three condition numbers (stored runs, E10).} \label{tab:regression}\\
+\hline
+$\kappa$ & size of $H$ & degree & relative error & post-selection prob. \\ \hline
+\endfirsthead
+\hline
+$\kappa$ & size of $H$ & degree & relative error & post-selection prob. \\ \hline
+\endhead
+2 & $16\times16$ & 27 & $2.09\cdot10^{-3}$ & 0.0657 \\ \hline
+4 & $16\times16$ & 53 & $2.35\cdot10^{-3}$ & 0.0759 \\ \hline
+8 & $16\times16$ & 107 & $2.00\cdot10^{-3}$ & 0.0137 \\ \hline
+\end{longtable}
+}
+
+\subsection{Principal Components} \label{sec:pca}
+
+A $16\times16$ matrix is built with two strong singular values, $0.95$ and $0.8$, and fourteen noise values below $0.25$. An even polynomial that approximates a step at $\tau=0.5$ maps the strong ones close to 1 and the noise close to 0. Applied to the dilation, its lower-right block is the projector on the right singular vectors of the two components. Figure~\ref{fig:pca} shows the filter and the degree; Table~\ref{tab:pca} gives the numbers. The degree follows $5/\delta$: halving the transition width doubles the cost.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pca.pdf}
+\caption[The PCA filter and its degree]{Left: the degree-50 filter for $\delta=0.1$, with the singular values of the data. Right: degree against the inverse transition width (E11).}
+\label{fig:pca}
+\end{figure}
+
+\Needspace{14\baselineskip}
+{\small
+\begin{longtable}{|C{0.10}|C{0.12}|C{0.14}|C{0.19}|C{0.19}|C{0.255}|}
+\caption[PCA filter: degree, projector error and bound]{PCA filter: degree, projector error, and the bound (E11). The last two columns were measured for this report.} \label{tab:pca}\\
+\hline
+$\delta$ & degree & degree $\times\,\delta$ & projector error & $\max_{[-1,1]}\abs{p}$ & error after division by $\max\abs{p}$ \\ \hline
+\endfirsthead
+\hline
+$\delta$ & degree & degree $\times\,\delta$ & projector error & $\max_{[-1,1]}\abs{p}$ & error after division by $\max\abs{p}$ \\ \hline
+\endhead
+0.30 & 16 & 4.8 & $4.48\cdot10^{-3}$ & 1.0045 & $8.93\cdot10^{-3}$ \\ \hline
+0.20 & 26 & 5.2 & $4.40\cdot10^{-3}$ & 1.0059 & $1.03\cdot10^{-2}$ \\ \hline
+0.10 & 50 & 5.0 & $4.16\cdot10^{-3}$ & 1.0066 & $1.07\cdot10^{-2}$ \\ \hline
+0.05 & 95 & 4.8 & $3.90\cdot10^{-3}$ & 1.0065 & $8.46\cdot10^{-3}$ \\ \hline
+\end{longtable}
+}
+
+The fifth column is a correction found while preparing this report. The target step is multiplied by $0.999$, so the \emph{function} satisfies the bound of Theorem~\ref{thm:real}. Its \emph{interpolant}, accurate to $10^{-2}$, does not: it overshoots to between $1.0045$ and $1.0066$. No phases exist for these polynomials as they stand. Dividing each by its maximum restores the bound at the same degree and raises the projector error from about $4\cdot10^{-3}$ to about $10^{-2}$ (last column). The degrees and the $5/\delta$ law are unaffected. The lesson extends that of Section~\ref{sec:linsys}: the bound must be checked on the polynomial, not on the function it approximates.
+
+The entry 95 has an effective degree of 94, because interpolating an even function gives an even polynomial.
+
+\subsection{Three Traps}
+
+QSVT counts calls to the block-encoding. It does not count the cost of building the block-encoding, nor that of reading the result. Figure~\ref{fig:traps} places the three costs that decide whether a data system gains anything.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[gbox,text width=26mm] (d) {Classical data\\$m\times n$ matrix};
+  \node[sbox,text width=30mm,right=of d] (b) {Block-encoding\\$\alpha=\norm{A}_F$ with QRAM};
+  \node[sbox,text width=28mm,right=of b] (q) {QSVT\\$d$ calls};
+  \node[gbox,text width=24mm,right=of q] (o) {State $\ket{x}$};
+  \draw[flow] (d)--(b); \draw[flow] (b)--(q); \draw[flow] (q)--(o);
+  \node[wbox,text width=42mm,below=9mm of b,xshift=-20mm] (t1) {\textbf{1. Loading}\\ calls multiplied by $\norm{A}_F/\norm{A}$};
+  \node[wbox,text width=42mm,below=9mm of o,xshift=-12mm] (t2) {\textbf{2. Reading out}\\ all $N$ entries need at least of order $N$ runs};
+  \node[wbox,text width=58mm,below=34mm of b,xshift=20mm] (t3) {\textbf{3. Dequantization}\\ the same sampling access helps a classical computer};
+  \draw[flow,qorange] (t1.north)--(b.south);
+  \draw[flow,qorange] (t2.north)--(o.south);
+  \draw[flow,qorange] (t3.north)--(q.south);
+\end{tikzpicture}
+\caption{Where the cost hides in a quantum data pipeline.}
+\label{fig:traps}
+\end{figure}
+
+\subsubsection{Loading}
+
+With the data structure of Kerenidis and Prakash\cite{r39} in QRAM, a classical matrix has a block-encoding with $\alpha=\norm{A}_F$. Since QSVT then transforms $A/\norm{A}_F$, every singular value is smaller by $\norm{A}_F/\norm{A}$ than with an ideal encoding. For the inverse the degree grows by the same factor; for the step it grows slightly more, by 6 to 25\,\% in our tests, because the threshold also moves towards zero. Experiment E12 measures it (Figure~\ref{fig:loading}): for Gaussian matrices it is $8.04$, $11.49$ and $16.05$ at $N=256$, $512$ and $1024$, matching the law $\sqrt N/2$ that follows from $\norm{A}_F\approx N$ and $\norm{A}\approx2\sqrt N$. For rank-5 matrices it stays at about $2$, below $\sqrt5$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig_loading.pdf}
+\caption[Overhead of a QRAM block-encoding]{Overhead $\norm{A}_F/\norm{A}$ of a QRAM block-encoding (E12). The labels are rounded to one decimal.}
+\label{fig:loading}
+\end{figure}
+
+Extrapolating the law to the $10^6\times10^6$ matrix of Section~1.1 gives a factor of 500 if the matrix behaved like a full-rank Gaussian one. Real rating matrices are believed to be close to low rank, for which the factor is small, but low rank is exactly the case in which the third trap applies.
+
+\subsubsection{Reading out}
+
+The output is the state $\ket{x}$, normalised and stored in amplitudes. Reading all $N$ entries requires at least of the order of $N$ repetitions, which removes any sublinear speedup. The output is useful when a summary is enough: an inner product, an expectation value $\bra{x}M\ket{x}$, or a sample.
+
+\subsubsection{Dequantization}
+
+Fast loading is an assumption about access to the data. Tang\cite{r40} observed that the classical counterpart, sampling rows and entries in proportion to their squared magnitude, is powerful enough to match the quantum recommendation algorithm up to a polynomial slowdown. Chia et al.\cite{r41} extended this to singular value transformations of low-rank matrices.
+
+\subsection{Who Wins, and When}
+
+\Needspace{12\baselineskip}
+{\small
+\begin{longtable}{|L{0.20}|L{0.23}|L{0.265}|L{0.30}|}
+\caption[Three ways to solve two tasks]{Three ways to solve two tasks. Here $\kappa_F=\norm{X}_F/\sigma_{\min}$.} \label{tab:wins}\\
+\hline
+\textbf{Task} & \textbf{Classical} & \textbf{QSVT with QRAM} & \textbf{Dequantized} \\ \hline
+\endfirsthead
+\hline
+\textbf{Task} & \textbf{Classical} & \textbf{QSVT with QRAM} & \textbf{Dequantized} \\ \hline
+\endhead
+Regression & $\bigO(nd^2)$ & $\bigO(\kappa_F\log(\kappa_F/\varepsilon))$ queries per attempt, up to $\bigO(\kappa_F)$ rounds of amplification & $\mathrm{poly}(k,\kappa,1/\varepsilon)$ at rank $k$ \\ \hline
+Recommendation & $\bigO(mnk)$, truncated SVD & polylogarithmic in $mn$ & polylogarithmic in $mn$, with a polynomial of higher degree in $k$ and $1/\varepsilon$ \\ \hline
+Output & The full vector & A quantum state & Samples of the solution \\ \hline
+\end{longtable}
+}
+
+In the low-rank regime a polynomial quantum advantage may remain, but not an exponential one. The conditions under which QSVT might pay off for data can be read from the three traps:
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item the data come from a quantum process, so nothing has to be loaded;
+  \item or the matrix is sparse or given by a formula, so a circuit builds the block-encoding without QRAM;
+  \item only a summary value is needed;
+  \item the matrix has high rank and a small condition number, where dequantization fails;
+  \item fault-tolerant hardware is available and a resource estimate has been made.
+\end{enumerate}
+
+The first two are alternatives; the remaining three should hold together. The list is stricter than the phrase ``quantum speedup for big data'' suggests, which is its purpose. It agrees with the caveats of Aaronson\cite{r37}.

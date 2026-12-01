@@ -1,0 +1,64 @@
+\newpage
+\section{Discussion and Conclusion}
+
+\subsection{Answers to the Research Questions}
+
+\textbf{RQ0: which mathematics is enough?} QSVT needs states and tensor products, the spectral theorem, the singular value decomposition and $SU(2)$ rotations. It uses measurement only through the post-selection probability \eqref{eq:postselect}. Mixed states and channels are not part of the theory. Distances enter through Proposition~\ref{prop:error} and Corollary~\ref{cor:block}, which turn errors in gates and in the polynomial into errors of measured probabilities.
+
+\textbf{RQ1: why polynomials, and why for a whole matrix?} Repeating a rotation multiplies its angle, and $\cos(d\theta)$ is a polynomial in $\cos\theta$; phases between the repetitions choose among all bounded polynomials of the right parity (Theorems~\ref{thm:qsp} and \ref{thm:real}). Each eigenvector spans, with the ancilla, a two-dimensional space in which the block-encoding is the one-qubit signal, so one circuit runs one QSP per eigenvalue with the same phases (Theorem~\ref{thm:qsvt}). Both halves were confirmed: the blocks equal $R(\lambda)$ to $10^{-15}$, and phases found for a number transformed a matrix.
+
+\textbf{RQ2: which degree, and is it optimal?} The degree is $\bigO(\log(1/\delta)/\sqrt w)$ for fixed-point search, $\bigO(t+\log(1/\varepsilon))$ for Hamiltonian simulation, $\bigO(\kappa\log(\kappa/\varepsilon))$ for one attempt at a linear system and $\bigO(\tfrac1\delta\log\tfrac1\varepsilon)$ for a filter. The measured constants are about $13.3$ in $\kappa$ and $5$ in $1/\delta$ at the tolerances used; in $t$ the degree is $t$ plus a slowly growing term, so that degree$/t$ falls from $6$ to $1.5$ over $t=1,\dots,32$ at $\varepsilon=10^{-6}$. Search is optimal by the polynomial method, in agreement with the measured $d/\sqrt N\approx0.7$, and Hamiltonian simulation by QSP is optimal by the result of Low and Chuang\cite{r19}. For linear systems the best known scaling\cite{r32}, $\bigO(\kappa\log(1/\varepsilon))$ for a complete solution, beats one attempt here by a logarithm and a complete solution by this route by up to a further factor $\kappa$.
+
+\textbf{RQ3: how do the algorithms compare?} Fixed-point search keeps its success above $0.99$ where Grover search swings to zero. For Hamiltonian simulation at $t=32$ the polynomial degree is 43; a complete simulation would use about 255 calls, against 742 second-order and 12{,}525 first-order steps. The comparisons with HHL and with phase estimation rest on the cited theory only; neither algorithm was implemented here.
+
+\textbf{RQ4: what does big data gain?} The QSVT polynomials, applied numerically, solve least squares on small data with a relative error of $2\cdot10^{-3}$ and PCA with a projector error of about $10^{-2}$ once the filter is rescaled to satisfy the bound. Whether this becomes a speedup is decided outside the circuit: by the factor $\norm{A}_F/\norm{A}$ when loading, by reading the output, and by dequantization at low rank.
+
+\subsection{Threats to Validity} \label{sec:threats}
+
+The points of Table~\ref{tab:threats} were found while re-running and checking the experiments. None reverses a conclusion.
+
+\Needspace{16\baselineskip}
+{\small
+\begin{longtable}{|L{0.07}|L{0.44}|L{0.485}|}
+\caption{Findings that qualify the results.} \label{tab:threats}\\
+\hline
+\textbf{No.} & \textbf{Finding} & \textbf{Consequence} \\ \hline
+\endfirsthead
+\hline
+\textbf{No.} & \textbf{Finding} & \textbf{Consequence} \\ \hline
+\endhead
+1 & The PCA filter polynomials reach $1.0045$ to $1.0066$ (Table~\ref{tab:pca}) & They have no QSP phases until rescaled; the projector error then rises to about $10^{-2}$ \\ \hline
+2 & Some $\cos$ and $\sin$ interpolants of E5 exceed 1 by up to $4.0\cdot10^{-4}$ & Below the tolerance $5\cdot10^{-4}$; rescaling by $1/(1+\varepsilon)$ is the standard remedy \\ \hline
+3 & ``43 against 12{,}525'' compares a degree with a number of steps & Section~\ref{sec:ham} gives a like-for-like estimate, about 255 calls against 742 second-order steps \\ \hline
+4 & The measured $0.5223$ belongs to the complex $P(A)$ & The real-part circuit was not built; it would succeed with probability $0.3290$ \\ \hline
+5 & The probability $0.5217$ depends on the phase solution & Other solutions with the same $\Re P$ give $0.455$ to $0.837$; the check compares theory and measurement for one set of phases \\ \hline
+6 & The fit at degree 10, and the one restart of eight that misses E1, are limited by the stopping rule of the optimiser & With a tolerance of $10^{-8}$ all eight pass; with $10^{-12}$ the saved phases reach $6.9\cdot10^{-7}$ instead of $1.97\cdot10^{-6}$ \\ \hline
+7 & In the notebooks, \code{reset_rng()} does not reset the name \code{rng}, which \code{import *} bound to the old generator & Draws in Demo 4 depend on the cells run before. Replaying them reproduces the small differences from the CSV files ($3.5\cdot10^{-3}$ against $3.90\cdot10^{-3}$ at $\delta=0.05$) \\ \hline
+\end{longtable}
+}
+
+\subsection{Limitations} \label{sec:limits}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Simulator only.} All runs are noiseless. No circuit was compiled to a device, and no gate count or depth is reported.
+  \item \textbf{One measured QSVT circuit.} Only the $4\times4$, degree-10 circuit was run. The other matrix tasks stop at the polynomial applied numerically; no phases were computed for their degrees, which reach 427.
+  \item \textbf{Dense block-encodings.} $U_A$ is built as a dense matrix from $A$, which costs more than the classical task. It serves verification, not efficiency.
+  \item \textbf{Synthetic data.} All data matrices are small and random.
+  \item \textbf{Few sizes, one seed.} Scalings are read from three to six points, without error bars.
+\end{enumerate}
+
+\subsection{Future Work}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item Build the real-part circuit of Figure~\ref{fig:realpart} and measure the predicted $0.3290$.
+  \item Compute phases for the inverse and the filter with a symmetric-phase optimiser\cite{r23}, after rescaling the filter, and run the corresponding circuits.
+  \item Replace the dense block-encoding by an LCU of Pauli strings and count gates.
+  \item Add depolarising noise on Aer and compare the change of the measured probability with the sum of the per-gate channel distances.
+  \item Repeat E10 to E12 on a public rating data set, with several seeds, and report the ratio $\norm{A}_F/\norm{A}$ and the spectrum of real data.
+\end{enumerate}
+
+\subsection{Conclusion}
+
+One circuit, with its polynomial exchanged, performs search, simulation, inversion and filtering. The report derived this from a single-qubit identity, proved that each eigenvalue carries its own copy of that qubit, and checked it: eleven phases that fit a cosine on a number applied the same cosine to a matrix, and a measured frequency of $0.5223$ met a prediction of $0.5217$.
+
+For big data the conclusion is more cautious. The polynomial step works at a predictable cost: about $13\,\kappa$ for an inverse and $5/\delta$ for a filter. But a data system pays for the whole pipeline, and loading and reading, which QSVT does not count, carry the decision. What matters is whether the matrix can be block-encoded cheaply, whether a summary of the answer suffices, and whether the rank is high enough to resist a classical sampler.

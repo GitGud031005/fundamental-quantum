@@ -1,0 +1,72 @@
+\newpage
+\section{Related Work}
+
+Chapter~2 collected the tools. This chapter reviews how they were combined into QSVT, what was built on top of it, and where the present project stands.
+
+\subsection{From Composite Pulses to QSVT}
+
+Quantum signal processing originated in the design of composite pulses, where a sequence of rotations with well-chosen angles shapes the response of a single qubit. Low, Yoder and Chuang\cite{r18} characterised which responses are achievable. Low and Chuang\cite{r19} turned the characterisation into an algorithm for Hamiltonian simulation with optimal query complexity, and introduced qubitization\cite{r20}, in which each eigenvalue of a block-encoded matrix receives its own two-dimensional space.
+
+Gilyén, Su, Low and Wiebe\cite{r4} generalised the construction from eigenvalues of Hermitian matrices to singular values of arbitrary matrices, and from one function to all bounded polynomials of definite parity. Two expositions were the starting point of this project: the tutorial of Martyn et al.\cite{r5}, which organises known algorithms around the choice of polynomial, and the computer-science guide of Tang and Tian\cite{r21}, which derives QSVT from the cosine--sine decomposition.
+
+\subsection{Computing the Phases}
+
+The phases are computed classically before the circuit runs. Haah\cite{r22} factorised the polynomial directly, with a rigorous analysis but high-precision arithmetic. Dong et al.\cite{r23} cast phase finding as an optimisation problem with symmetric phases and reached degrees above ten thousand in standard precision; their method is distributed as QSPPACK. The open-source package pyqsp accompanies the tutorial of Martyn et al. Motlagh and Wiebe\cite{r24} replaced the $Z$ rotations by general $SU(2)$ rotations; this generalised QSP removes the parity restriction and simplifies the computation of the phases.
+
+\subsection{Algorithms as Polynomials}
+
+\textbf{Search.} Grover's algorithm\cite{r1} and amplitude amplification\cite{r14} correspond to Chebyshev polynomials. Yoder, Low and Chuang\cite{r25} found the polynomial that never overshoots, with an optimal number of queries.
+
+\textbf{Hamiltonian simulation.} Product formulas, proposed by Lloyd\cite{r2}, have errors governed by nested commutators\cite{r26}. Linear combinations of unitaries\cite{r27} improved the dependence on the error, which became polylogarithmic with the methods of Berry et al.\cite{r28,r29} and with QSP\cite{r19,r20}.
+
+\textbf{Linear systems.} The algorithm of Harrow, Hassidim and Lloyd\cite{r3} depends polynomially on $1/\varepsilon$ because it uses phase estimation. Childs, Kothari and Somma\cite{r30} improved the dependence to polylogarithmic by approximating $1/x$ directly. Lin and Tong\cite{r31} used eigenstate filtering, and Costa et al.\cite{r32} reached the scaling $\bigO(\kappa\log(1/\varepsilon))$, optimal in both parameters.
+
+\subsection{Lower Bounds from Polynomials}
+
+Polynomials also show what cannot be done. Bennett et al.\cite{r33} proved that unstructured search needs $\Omega(\sqrt N)$ queries. Beals et al.\cite{r34} observed that after $T$ queries the acceptance probability is a polynomial of degree at most $2T$ in the input bits, so a lower bound on the degree of an approximating polynomial is a lower bound on queries. Nisan and Szegedy\cite{r35} had shown that approximating the OR function on $N$ bits requires degree $\Theta(\sqrt N)$.
+
+\subsection{Quantum Machine Learning, Data Access and Dequantization}
+
+Quantum linear algebra raised the hope of exponential speedups in machine learning\cite{r36}. Aaronson\cite{r37} listed the conditions under which such speedups can hold: the data must be loaded quickly, the matrix must be well conditioned and efficiently accessible, and the output must be useful as a quantum state. Fast loading is usually assumed through quantum random access memory\cite{r38}. Kerenidis and Prakash\cite{r39} gave a quantum recommendation algorithm that is polylogarithmic in the matrix size under such an assumption.
+
+Tang\cite{r40} then showed that a classical computer with the analogous sampling access solves the same recommendation problem, also in polylogarithmic time in the matrix size. Chia et al.\cite{r41} extended the idea to a general classical counterpart of singular value transformation for low-rank matrices. This line of work, known as dequantization, removes the exponential gap in the low-rank setting.
+
+\subsection{Comparison and Positioning}
+
+Table~\ref{tab:positioning} compares the approaches against the criteria that matter for this project. Full ($\bullet$) indicates a central property, partial ($\ominus$) a limited one, and absent ($\circ$) one that is not provided. The ratings are the judgement of the authors from the cited sources.
+
+The project does not propose a new algorithm. Its position is between the expositions and the research papers: it rebuilds the theory with complete arguments, turns the main statements into checks, and follows the consequences into a data setting. The five criteria of the table read as follows.
+
+\begin{description}[leftmargin=1.5em,itemsep=2pt]
+  \item[C1, one construction.] Textbook algorithms need a circuit each. QSVT replaces them by a choice of polynomial, under the conditions of Theorem~\ref{thm:real}. Dequantized methods also transform singular values, but only of matrices close to low rank.
+  \item[C2, dependence on the error.] Phase estimation and product formulas pay a power of $1/\varepsilon$. Polynomial approximation of a smooth function pays a logarithm. The experiments here fix $\varepsilon$ and vary the other parameter, so they confirm the second part of each cost formula, not the first.
+  \item[C3, numerical evidence.] The research papers argue by proof. The contribution of this project is the opposite emphasis: a check for each main claim, small enough to be inspected.
+  \item[C4, data access.] The normalisation of a block-encoding carries part of the cost of loading, and dequantization begins exactly there. The project measures the normalisation on random matrices, but it does not build a loading circuit.
+  \item[C5, runnable code.] The code consists of one module and five notebooks that run in seconds on a laptop. This makes the checks repeatable, and it is also the reason why all sizes are small.
+\end{description}
+
+\begin{landscape}
+\begin{scriptsize}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{@{}p{3.1cm} *{5}{p{3.45cm}}@{}}
+\caption{Comparison of approaches against the criteria of this project.} \label{tab:positioning}\\
+\toprule
+\textbf{Attribute} & \textbf{Separate algorithms (Grover, HHL, Trotter)} & \textbf{QSP / QSVT theory (Low--Chuang, Gilyén et al.)} & \textbf{Expositions (Martyn et al., Tang--Tian)} & \textbf{Dequantized methods (Tang, Chia et al.)} & \textbf{This project} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Attribute} & \textbf{Separate algorithms (Grover, HHL, Trotter)} & \textbf{QSP / QSVT theory (Low--Chuang, Gilyén et al.)} & \textbf{Expositions (Martyn et al., Tang--Tian)} & \textbf{Dequantized methods (Tang, Chia et al.)} & \textbf{This project} \\
+\midrule
+\endhead
+C1 \newline One construction for many tasks & {\small$\circ$}\ one circuit per task & {\small$\bullet$}\ any bounded polynomial of definite parity & {\small$\bullet$}\ organised by polynomial & {\small$\ominus$}\ low-rank matrices only & {\small$\bullet$}\ one circuit, four algorithms \\
+C2 \newline Dependence on the error $\varepsilon$ & {\small$\ominus$}\ polynomial in $1/\varepsilon$ for HHL and product formulas & {\small$\bullet$}\ logarithmic for smooth targets & {\small$\bullet$}\ logarithmic for smooth targets & {\small$\circ$}\ polynomial in $1/\varepsilon$ & {\small$\ominus$}\ measured at fixed $\varepsilon$ \\
+C3 \newline Numerical evidence & {\small$\ominus$}\ varies by paper & {\small$\circ$}\ theory & {\small$\ominus$}\ illustrative plots & {\small$\ominus$}\ varies by paper & {\small$\bullet$}\ main claims have a pass criterion \\
+C4 \newline Cost of data access counted & {\small$\circ$}\ assumed & {\small$\ominus$}\ normalisation of the block-encoding & {\small$\ominus$}\ discussed & {\small$\bullet$}\ the central assumption & {\small$\ominus$}\ norm ratio measured, loading not built \\
+C5 \newline Runnable code at student level & {\small$\ominus$}\ textbook circuits & {\small$\circ$}\ not provided & {\small$\ominus$}\ phase-finding package & {\small$\circ$}\ not provided & {\small$\bullet$}\ five notebooks, one module \\
+\bottomrule
+\end{longtable}
+\end{scriptsize}
+
+\noindent\scriptsize{$\bullet$~Full --- a central property \quad $\ominus$~Partial --- limited or incidental \quad $\circ$~Absent.}
+\end{landscape}

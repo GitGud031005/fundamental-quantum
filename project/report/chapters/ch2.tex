@@ -1,0 +1,194 @@
+\newpage
+\section{Background Knowledge and Technologies}
+
+This chapter collects the mathematics that the rest of the report uses. Table~\ref{tab:topics} answers the first half of RQ0: QSVT exercises almost all of quantum linear algebra, but it touches measurement and distances only indirectly and never needs mixed states or channels. Those topics are therefore treated separately, because an experiment needs them even when the theory does not. The standard reference is the textbook of Nielsen and Chuang\cite{r7}.
+
+\Needspace{16\baselineskip}
+{\small
+\begin{longtable}{|L{0.36}|L{0.22}|L{0.415}|}
+\caption{Background topics and their role in QSVT.} \label{tab:topics}\\
+\hline
+\textbf{Topic} & \textbf{Used by QSVT} & \textbf{Where it appears} \\ \hline
+\endfirsthead
+\hline
+\textbf{Topic} & \textbf{Used by QSVT} & \textbf{Where it appears} \\ \hline
+\endhead
+States, tensor products & Directly & Section~\ref{sec:states}, every circuit \\ \hline
+Spectral theorem, SVD, matrix functions & Directly & Section~\ref{sec:functions}, Chapter 4 \\ \hline
+$SU(2)$ rotations and reflections & Directly & Sections~\ref{sec:functions}, \ref{sec:classic} and \ref{sec:signals} \\ \hline
+Measurement and post-selection & Indirectly & Section~\ref{sec:measure}, the Aer experiment \\ \hline
+Density matrices, entanglement, channels & No & Section~\ref{sec:mixed} \\ \hline
+Distance measures & Indirectly & Section~\ref{sec:distance}, error propagation \\ \hline
+\end{longtable}
+}
+
+\subsection{States and Conventions} \label{sec:states}
+
+A qubit is a unit vector $\ket{\psi}=\alpha\ket{0}+\beta\ket{1}$ in $\mathbb{C}^2$ with $\abs{\alpha}^2+\abs{\beta}^2=1$. An $n$-qubit state is a unit vector in $(\mathbb{C}^2)^{\otimes n}$, which has dimension $2^n$. Multiplying a state by a global phase $e^{i\gamma}$ changes no measurement statistics, whereas a relative phase between components does. This distinction returns in Section~\ref{sec:signals}, where a global phase is dropped but relative $Z$ rotations are not.
+
+A two-qubit state is a product state exactly when its coefficient matrix has rank 1. The Bell state $\ket{\Phi^+}=(\ket{00}+\ket{11})/\sqrt2$ has coefficient matrix $I/\sqrt2$, which has rank 2, so it is entangled.
+
+Three conventions are easy to miss, and each one caused a real error during development.
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Qubit order.} In Qiskit, qubit 0 is the rightmost bit of a label. The ancilla is always given the highest index, so that in matrix form it is the first tensor factor and a block-encoding has $A$ in its top-left block.
+  \item \textbf{Sign of the rotation.} Since $R_Z(\theta)=e^{-i\theta Z/2}$,
+  \begin{equation} e^{i\phi Z}=R_Z(-2\phi). \label{eq:rz} \end{equation}
+  A wrong sign replaces $P$ by its complex conjugate. The real part and the success probability do not change, so most checks still pass, but the post-selected state and the operator are wrong. The sign is therefore tested on its own.
+  \item \textbf{Gate order.} A matrix product acts from right to left, so gates are appended to a circuit in the reverse order of the written product.
+\end{enumerate}
+
+\subsection{Matrix Functions} \label{sec:functions}
+
+\begin{definition}[Function of a Hermitian matrix]
+Let $A=\sum_j\lambda_j\ket{v_j}\!\bra{v_j}$ be the spectral decomposition of a Hermitian matrix. For a function $f$ defined on the spectrum, $f(A)=\sum_j f(\lambda_j)\ket{v_j}\!\bra{v_j}$.
+\end{definition}
+
+For a general matrix the singular value decomposition $A=\sum_j\sigma_j\ket{w_j}\!\bra{v_j}$ plays the same role. The singular value transformation of $A$ by a polynomial $p$ depends on parity:
+\begin{equation}
+p^{(SV)}(A)=
+\begin{cases}
+\sum_j p(\sigma_j)\ket{w_j}\!\bra{v_j} & p \text{ odd},\\[2pt]
+\sum_j p(\sigma_j)\ket{v_j}\!\bra{v_j} & p \text{ even},
+\end{cases}
+\label{eq:svt}
+\end{equation}
+where in the even case the sum includes the zero singular values. For a Hermitian matrix both definitions agree with $p(A)$ when $p$ has definite parity.
+
+The other ingredient is the group $SU(2)$. For a unit vector $\hat n$,
+\begin{equation}
+e^{i\theta\,\hat n\cdot\vec\sigma}=\cos\theta\; I+i\sin\theta\;\hat n\cdot\vec\sigma ,
+\label{eq:su2}
+\end{equation}
+so repeating a rotation multiplies its angle: $(e^{i\theta X})^d=e^{id\theta X}$. The whole of QSP grows out of this one line, because $\cos(d\theta)$ is a polynomial of degree $d$ in $\cos\theta$.
+
+\subsection{Measurement and Post-selection} \label{sec:measure}
+
+Measuring a state with projectors $\{\Pi_m\}$ gives outcome $m$ with probability $\bra{\psi}\Pi_m\ket{\psi}$. Suppose a unitary $U$ acts on an ancilla and a system register, and its top-left block is $A/\alpha$, that is, $(\bra{0}\otimes I)\,U\,(\ket{0}\otimes I)=A/\alpha$. Starting from $\ket{0}\ket{\psi}$ and measuring the ancilla, the probability of outcome 0 is
+\begin{equation}
+\Pr[\text{ancilla}=0]=\frac{\norm{A\ket{\psi}}^2}{\alpha^2},
+\label{eq:postselect}
+\end{equation}
+and the system is then left in the state $A\ket{\psi}/\norm{A\ket{\psi}}$. Keeping only the runs with outcome 0 is called post-selection.
+
+\begin{example} \label{ex:post}
+Take $A=\mathrm{diag}(0.5,0.1)$, $\alpha=1$ and $\ket{\psi}=\ket{+}$. Then $A\ket{\psi}=(0.5,0.1)/\sqrt2$ and the success probability is $(0.25+0.01)/2=0.13$. About one run in eight succeeds.
+\end{example}
+
+\subsection{Mixed States, Entanglement and Noise} \label{sec:mixed}
+
+A density matrix $\rho$ is positive semidefinite with unit trace; its purity $\tr\rho^2$ lies in $[1/d,1]$. Discarding half of a Bell pair leaves the maximally mixed state $I/2$, so an unmeasured ancilla must be described by a density matrix.
+
+Entanglement of mixed states is subtler than that of pure states. For the Werner state\cite{r8}
+\begin{equation}
+\rho_p=p\,\ket{\Phi^+}\!\bra{\Phi^+}+(1-p)\,\frac{I}{4},
+\end{equation}
+the smallest eigenvalue of the partial transpose is $(1-3p)/4$. By the Peres criterion\cite{r9}, which is necessary and sufficient for two qubits\cite{r10}, the state is entangled exactly when $p>1/3$.
+
+Noise is described by a channel $\mathcal{E}(\rho)=\sum_kK_k\rho K_k^\dagger$ with $\sum_kK_k^\dagger K_k=I$. The bit-flip, dephasing, depolarising and amplitude-damping channels have this form. The experiments of this report are noiseless; the channel language is needed to state what is missing (Section~\ref{sec:limits}).
+
+\subsection{Distinguishing States and Propagating Errors} \label{sec:distance}
+
+The trace distance is $D(\rho,\sigma)=\tfrac12\norm{\rho-\sigma}_1$. By Helstrom's theorem\cite{r11}, one measurement distinguishes two equally likely states with probability at most $\tfrac12+\tfrac12D(\rho,\sigma)$. For $\ket{0}$ and $\ket{+}$ this is $\cos^2(\pi/8)\approx0.854$. No channel increases $D$.
+
+A QSVT circuit is always an approximation, so one more fact is needed: how far does an error move a measured probability?
+
+\begin{proposition}[Error propagation] \label{prop:error}
+If $\norm{U-V}\le\varepsilon$ in spectral norm, then for every input state the probability of every measurement outcome differs by at most $\varepsilon$. If $U=U_T\cdots U_1$ and $V=V_T\cdots V_1$ with $\norm{U_t-V_t}\le\varepsilon$ for all $t$, every outcome probability differs by at most $T\varepsilon$.
+\end{proposition}
+
+\begin{proof}
+Let $\ket{u}=U\ket{\psi}$, $\ket{v}=V\ket{\psi}$ and $c=\abs{\langle u|v\rangle}$. The trace distance of two pure states is $\sqrt{1-c^2}$, and
+\[
+1-c^2=(1-c)(1+c)\le2(1-c)\le\norm{\ket{u}-\ket{v}}^2\le\varepsilon^2 .
+\]
+A difference of outcome probabilities never exceeds the trace distance, which proves the first claim. For the second, the telescoping sum $U_T\cdots U_1-V_T\cdots V_1=\sum_tU_T\cdots U_{t+1}(U_t-V_t)V_{t-1}\cdots V_1$ has norm at most $T\varepsilon$.
+\end{proof}
+
+The proposition covers errors in gates. A polynomial error is an error in one block of the unitary, and needs a separate statement.
+
+\begin{corollary}[Error in a block] \label{cor:block}
+If $\norm{P(A)-f(A)}\le\varepsilon$ and both matrices have norm at most 1, then for every state $\ket{\psi}$ the success probabilities $\norm{P(A)\ket{\psi}}^2$ and $\norm{f(A)\ket{\psi}}^2$ differ by at most $2\varepsilon$.
+\end{corollary}
+
+\begin{proof}
+With $p=\norm{P(A)\ket{\psi}}$ and $q=\norm{f(A)\ket{\psi}}$, $\abs{p^2-q^2}=(p+q)\abs{p-q}\le2\norm{(P(A)-f(A))\ket{\psi}}\le2\varepsilon$.
+\end{proof}
+
+\subsection{Four Classic Algorithms} \label{sec:classic}
+
+Four algorithms are recalled because QSVT will either absorb them or be compared with them.
+
+\subsubsection{Deutsch--Jozsa and phase kickback}
+
+Given a function $f:\{0,1\}^n\to\{0,1\}$ that is either constant or balanced, a deterministic classical algorithm may need $2^{n-1}+1$ evaluations. The algorithm of Deutsch and Jozsa\cite{r12}, in the form given by Cleve et al.\cite{r13}, uses one (Figure~\ref{fig:dj}). Its key device is phase kickback: applying $U_f\ket{x}\ket{y}=\ket{x}\ket{y\oplus f(x)}$ with the target in $\ket{-}$ gives $(-1)^{f(x)}\ket{x}\ket{-}$, so a bit oracle becomes a phase oracle.
+
+\begin{figure}[H]
+\centering
+\begin{quantikz}[row sep=3mm, column sep=6mm]
+\lstick{$\ket{0}^{\otimes n}$} & \qwbundle{n} & \gate{H^{\otimes n}} & \gate[2]{U_f} & \gate{H^{\otimes n}} & \meter{} \\
+\lstick{$\ket{-}$} & & & & & \trash{\text{unused}}
+\end{quantikz}
+\caption[The Deutsch--Jozsa circuit]{The Deutsch--Jozsa circuit. Outcome $0\cdots0$ is certain if $f$ is constant and impossible if $f$ is balanced.}
+\label{fig:dj}
+\end{figure}
+
+\subsubsection{Grover search}
+
+Let $M$ of $N$ items be marked and write $\sin\theta=\sqrt{M/N}$. The uniform state is $\ket{s}=\sin\theta\ket{g}+\cos\theta\ket{b}$, where $\ket{g}$ and $\ket{b}$ are the uniform superpositions of marked and unmarked items. One Grover iteration is the product of two reflections, the phase oracle and $2\ket{s}\!\bra{s}-I$, and it acts as a rotation by $2\theta$ in the plane of $\ket{g}$ and $\ket{b}$ (Figure~\ref{fig:groverplane}). After $k$ iterations the success probability is
+\begin{equation}
+p_k=\sin^2\big((2k+1)\theta\big),
+\label{eq:grover}
+\end{equation}
+and the best number of iterations is the integer nearest to $\pi/(4\theta)-\tfrac12$, which is about $\tfrac{\pi}{4}\sqrt{N/M}$ when few items are marked. Continuing past that point lowers the probability again: Grover search overshoots.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=3.1]
+  \def\th{14}
+  \draw[-{Stealth},qink] (-0.1,0)--(1.25,0) node[right] {$\ket{b}$ (unmarked)};
+  \draw[-{Stealth},qink] (0,-0.08)--(0,1.15) node[above] {$\ket{g}$ (marked)};
+  \draw[qink!50,dashed] (1,0) arc (0:90:1);
+  \draw[flow,qink] (0,0)--({cos(\th)},{sin(\th)}) node[right,xshift=1mm] {$\ket{s}$};
+  \draw[flow,qblue] (0,0)--({cos(3*\th)},{sin(3*\th)}) node[right,xshift=1mm] {after 1 iteration};
+  \draw[flow,qorange] (0,0)--({cos(5*\th)},{sin(5*\th)}) node[above right] {after 2 iterations};
+  \draw[qink] (0.42,0) arc (0:\th:0.42); \node[font=\small] at ({0.5*cos(\th/2)},{0.5*sin(\th/2)}) {$\theta$};
+  \draw[qblue] ({0.58*cos(\th)},{0.58*sin(\th)}) arc (\th:3*\th:0.58); \node[font=\small,qblue] at ({0.68*cos(2*\th)},{0.68*sin(2*\th)}) {$2\theta$};
+  \draw[qorange] ({0.5*cos(3*\th)},{0.5*sin(3*\th)}) arc (3*\th:5*\th:0.5); \node[font=\small,qorange] at ({0.6*cos(4*\th)},{0.6*sin(4*\th)}) {$2\theta$};
+\end{tikzpicture}
+\caption{Grover search as a rotation in a two-dimensional plane.}
+\label{fig:groverplane}
+\end{figure}
+
+\subsubsection{Quantum Fourier transform and phase estimation}
+
+The quantum Fourier transform on $n$ qubits is the unitary discrete Fourier transform. It uses $n(n+1)/2$ Hadamard and controlled-phase gates, plus swaps. Phase estimation\cite{r13} applies controlled powers of a unitary $U$ to an eigenstate with eigenvalue $e^{2\pi i\varphi}$, followed by an inverse transform. With $t$ counting qubits it returns the $t$-bit value closest to $\varphi$ with probability at least $4/\pi^2\approx0.405$.
+
+\subsubsection{Amplitude estimation}
+
+Phase estimation applied to the Grover operator estimates the probability $a$ of a marked outcome. With $M$ uses of the operator the error is $\bigO(1/M)$ with probability at least $8/\pi^2$\cite{r14}, whereas sampling needs $\bigO(1/\varepsilon^2)$ runs for error $\varepsilon$. For data this gives the mean of a bounded quantity with $\bigO(1/\varepsilon)$ queries\cite{r15}.
+
+\subsection{Cost Model}
+
+All costs in this report are \emph{query} costs: the number of calls to the oracle, the signal or the block-encoding. For QSVT this number is the polynomial degree $d$. Gate counts, circuit depth, error correction, and the cost of constructing the block-encoding are outside the model. Chapter~7 returns to the last item, because for big data it decides the outcome.
+
+\subsection{Technologies}
+
+\Needspace{16\baselineskip}
+{\small
+\begin{longtable}{|L{0.22}|L{0.17}|L{0.605}|}
+\caption[Software used in the experiments]{Software used in the experiments. Versions are those of the re-run reported in Appendix~C.} \label{tab:software}\\
+\hline
+\textbf{Component} & \textbf{Version} & \textbf{Role} \\ \hline
+\endfirsthead
+\hline
+\textbf{Component} & \textbf{Version} & \textbf{Role} \\ \hline
+\endhead
+Python & 3.13.0 & Language \\ \hline
+Qiskit\cite{r6} & 2.6.2 & Circuit construction, operator comparison, statevectors \\ \hline
+Qiskit Aer & 0.18.2 & Shot-based simulation of measurements \\ \hline
+NumPy\cite{r16} & 2.5.4 & Linear algebra, Chebyshev interpolation, random matrices \\ \hline
+SciPy\cite{r17} & 1.18.1 & BFGS optimiser, linear programming, matrix exponential and square root \\ \hline
+Matplotlib & 3.11.2 & Figures \\ \hline
+\end{longtable}
+}

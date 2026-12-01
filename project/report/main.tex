@@ -1,0 +1,110 @@
+% longtable v4.24 (10/2025) reports "Infinite glue shrinkage" wherever a table breaks across pages; use the bundled v4.13.
+\makeatletter\declare@file@substitution{longtable.sty}{longtable-2020-01-07.sty}\makeatother
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[twoside,final]{hcmut-report}
+\usepackage[T1,T5]{fontenc}        % T1 only supplies a few Latin letters that T5 lacks
+\DeclareTextSymbolDefault{\o}{T1}
+\usepackage{pdflscape}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{amsthm}
+\usepackage{needspace}              % short tables are not split across pages
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,quantikz2}
+
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\bibsep}{5pt plus 1pt}
+
+% ---- table columns: fraction of \textwidth, ragged right (same geometry as the template tables)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{\dimexpr #1\textwidth-2\tabcolsep-\arrayrulewidth\relax}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{\dimexpr #1\textwidth-2\tabcolsep-\arrayrulewidth\relax}}
+
+% ---- statements
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+% ---- notation
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\bigO}{\mathcal{O}}
+\newcommand{\PREP}{\mathrm{PREP}}
+\newcommand{\SELECT}{\mathrm{SELECT}}
+\DeclareRobustCommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+% ---- colours and TikZ styles shared by the diagrams
+\definecolor{qblue}{HTML}{2A78D6}
+\definecolor{qorange}{HTML}{EB6834}
+\definecolor{qaqua}{HTML}{1BAF7A}
+\definecolor{qsoft}{HTML}{E6EFFA}
+\definecolor{qwarm}{HTML}{FBE9E1}
+\definecolor{qgrey}{HTML}{F3F2EE}
+\definecolor{qink}{HTML}{52514E}
+\tikzset{
+  box/.style={draw=qink,rounded corners=2pt,fill=white,align=center,inner sep=5pt,font=\small},
+  sbox/.style={box,fill=qsoft,draw=qblue},
+  wbox/.style={box,fill=qwarm,draw=qorange},
+  gbox/.style={box,fill=qgrey},
+  flow/.style={-{Stealth[length=2.2mm]},draw=qink,thick},
+}
+
+% ---- code listings
+\lstset{
+  basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  language=Python, showstringspaces=false, breaklines=true,
+  keywordstyle=\color{qblue}, commentstyle=\color{qink}\itshape, stringstyle=\color{black},
+  frame=single, rulecolor=\color{qink}, framesep=4pt, xleftmargin=6pt, xrightmargin=6pt,
+  aboveskip=6pt, belowskip=4pt, captionpos=t,
+}
+
+\coursename{Big Data}
+\reporttype{Project Report}
+\title{From Quantum Foundations to QSVT\\[6pt]{\Large Rebuilding Quantum Algorithms, and What They Mean for Big Data}}
+\advisor{& Prof. Thoai Nam &}
+\groupname{& Team Qubit &}
+\stuname{%
+  & Nguyễn Quốc Duy & 2352190 \\
+  & Nguyễn Hữu Phúc & 2352938 \\
+  & Đoàn Nhật Minh & 2570794
+}
+\reporttime{December 2026}
+
+\begin{document}
+
+\coverpage%
+
+\input{chapters/00-abstract}
+\newpage
+\tableofcontents
+\newpage
+\input{chapters/00-list-of-abbreviations}
+\newpage
+\listoffigures
+\addcontentsline{toc}{section}{List of Figures}
+\listoftables
+\addcontentsline{toc}{section}{List of Tables}
+
+\input{chapters/ch1}
+\input{chapters/ch2}
+\input{chapters/ch3}
+\input{chapters/ch4}
+\input{chapters/ch5}
+\input{chapters/ch6}
+\input{chapters/ch7}
+\input{chapters/ch8}
+
+\input{references}
+\input{chapters/appendix}
+\end{document}

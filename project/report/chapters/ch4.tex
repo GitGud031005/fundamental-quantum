@@ -1,0 +1,336 @@
+\newpage
+\section{Quantum Signal Processing and QSVT} \label{sec:qsvt}
+
+This chapter answers RQ1. It starts with one qubit and one number $x$, where a sequence of rotations produces a polynomial, and then replaces the number by a matrix. The bridge between the two is a single observation: inside a suitable unitary, every eigenvalue of the matrix has its own private qubit.
+
+\subsection{Two Forms of the Signal} \label{sec:signals}
+
+Let $x\in[-1,1]$ and $s=\sqrt{1-x^2}$. The number enters the circuit through a one-qubit gate, called the signal. Two forms are common:
+\begin{equation}
+W(x)=e^{i\arccos(x)X}=\begin{pmatrix}x&is\\ is&x\end{pmatrix},
+\qquad
+R(x)=\begin{pmatrix}x&s\\ s&-x\end{pmatrix}.
+\label{eq:signals}
+\end{equation}
+$W$ is a rotation, and the theory is usually stated with it. $R$ is a reflection, and block-encodings produce it. They are related by
+\begin{equation}
+R(x)=-i\,e^{i\pi Z/4}\,W(x)\,e^{i\pi Z/4},
+\label{eq:WR}
+\end{equation}
+which can be checked entry by entry. The relation contains fixed $Z$ rotations as well as a global phase. The rotations are not negligible, but they sit next to phase gates and can be absorbed into them. Substituting $W=i\,e^{-i\pi Z/4}R\,e^{-i\pi Z/4}$ in a sequence of $d\ge1$ signals gives the conversion
+\begin{equation}
+\phi_0^{R}=\phi_0^{W}-\tfrac{\pi}{4},\qquad
+\phi_k^{R}=\phi_k^{W}-\tfrac{\pi}{2}\ (1\le k\le d-1),\qquad
+\phi_d^{R}=\phi_d^{W}-\tfrac{\pi}{4},
+\label{eq:convert}
+\end{equation}
+after which the two sequences agree up to the factor $i^d$. Adding $d\pi/2$ to $\phi_0^R$ restores that factor in the top-left entry. The two conventions therefore describe the same family of polynomials, as long as phases computed for one are never used in the other without conversion.
+
+\subsection{Phases Select a Polynomial} \label{sec:qsp}
+
+A QSP sequence of degree $d$ alternates $d$ copies of the signal with $d+1$ phase rotations:
+\begin{equation}
+U_\Phi(x)=e^{i\phi_0Z}\prod_{k=1}^{d}W(x)\,e^{i\phi_kZ}.
+\label{eq:qsp}
+\end{equation}
+An audio equaliser is a fair picture. The signal is the music, which is given; the phases are the dials, which we set. Figure~\ref{fig:qsp} shows the sequence.
+
+\begin{figure}[H]
+\centering
+\begin{quantikz}[column sep=3.2mm]
+& \gate{e^{i\phi_0Z}} & \gate[style={fill=qsoft,draw=qblue}]{W(x)} & \gate{e^{i\phi_1Z}} & \gate[style={fill=qsoft,draw=qblue}]{W(x)} & \gate{e^{i\phi_2Z}} & \ \cdots\ & \gate[style={fill=qsoft,draw=qblue}]{W(x)} & \gate{e^{i\phi_dZ}} &
+\end{quantikz}
+\caption[A QSP sequence]{A QSP sequence, drawn in the order of the written product \eqref{eq:qsp}. Filled boxes are the signal and are fixed by $x$; outlined boxes are the phases and are chosen by the designer. A circuit executes the product from its right end.}
+\label{fig:qsp}
+\end{figure}
+
+\begin{theorem}[Quantum signal processing\cite{r18,r19,r4}] \label{thm:qsp}
+There exist phases $\Phi\in\mathbb{R}^{d+1}$ such that for all $x\in[-1,1]$
+\begin{equation}
+U_\Phi(x)=\begin{pmatrix}P(x)&iQ(x)\sqrt{1-x^2}\\ iQ^*(x)\sqrt{1-x^2}&P^*(x)\end{pmatrix}
+\label{eq:qspform}
+\end{equation}
+if and only if the complex polynomials $P$ and $Q$ satisfy
+\begin{enumerate}[leftmargin=2em,label=(\roman*)]
+  \item $\deg P\le d$ and $\deg Q\le d-1$;
+  \item $P$ has parity $d\bmod2$ and $Q$ has parity $(d-1)\bmod2$;
+  \item $\abs{P(x)}^2+(1-x^2)\abs{Q(x)}^2=1$ for all $x\in[-1,1]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of the ``only if'' direction]
+By induction on $d$. For $d=0$, $U_\Phi=e^{i\phi_0Z}$, so $P=e^{i\phi_0}$ and $Q=0$. Assume the form \eqref{eq:qspform} with $(P,Q)$ of degree $(d,d-1)$. Multiplying by $W(x)e^{i\phi Z}$ on the right gives the new entries
+\begin{align}
+\tilde P(x)&=e^{i\phi}\big(xP(x)-(1-x^2)Q(x)\big),\label{eq:Pstep}\\
+\tilde Q(x)&=e^{-i\phi}\big(P(x)+xQ(x)\big).\label{eq:Qstep}
+\end{align}
+Each degree rises by at most one and each parity flips, which proves (i) and (ii). All factors lie in $SU(2)$, so the first row determines the second, which has the form \eqref{eq:qspform}. Condition (iii) states that the first row has norm 1.
+\end{proof}
+
+The converse is proved by peeling off one signal at a time: condition (iii) forces the leading coefficients of $P$ and $Q$ to have equal modulus, so a phase $\phi$ can be chosen that lowers both degrees. The argument is constructive, but numerically unstable for large $d$.
+
+Complex pairs $(P,Q)$ are inconvenient to specify. In practice one wants a real target, and a corollary removes the difficulty.
+
+\begin{theorem}[Real targets\cite{r4}] \label{thm:real}
+Let $f$ be a real polynomial of degree at most $d$ and parity $d\bmod2$ with $\abs{f(x)}\le1$ on $[-1,1]$. Then there are phases $\Phi\in\mathbb{R}^{d+1}$ with $\Re P(x)=f(x)$ for all $x\in[-1,1]$.
+\end{theorem}
+
+Three conditions remain: degree, parity and the bound. The bound is the one that is easy to violate by accident. A polynomial that \emph{approximates} a bounded function can exceed the bound between its interpolation nodes. Chapters~6 and 7 contain one case where the function itself broke the bound and two where only an interpolant did.
+
+\subsection{Two Worked Examples}
+
+\begin{example}[All phases zero] \label{ex:zero}
+With $\Phi=0$ the sequence is $W(x)^d=e^{id\arccos(x)X}$ by \eqref{eq:su2}. Its top-left entry is
+\begin{equation}
+P(x)=\cos(d\arccos x)=T_d(x),
+\label{eq:cheb}
+\end{equation}
+the Chebyshev polynomial of degree $d$. For $x=0.6$ the rotation angle is $\arccos0.6=53.13^\circ$, and twice that angle has cosine $-0.28=2(0.6)^2-1=T_2(0.6)$.
+\end{example}
+
+\begin{example}[One dial] \label{ex:dial}
+Put one phase $\phi$ between two signals: $U=W(x)\,e^{i\phi Z}\,W(x)$. The top-left entry is
+\begin{equation}
+P(x)=e^{i\phi}x^2-e^{-i\phi}(1-x^2),
+\qquad
+\Re P(x)=\cos\phi\,(2x^2-1).
+\end{equation}
+Turning the dial from $0$ to $\pi/2$ fades the real part from $T_2$ to zero while the sequence stays unitary. The dial changes the polynomial; it does not change the number of signal calls.
+\end{example}
+
+Example~\ref{ex:zero} also explains Grover search. Take $x=\sqrt a$, where $a=M/N$ and $\sin\theta=\sqrt a$. Then
+\begin{equation}
+T_{2k+1}(\sqrt a)=\cos\!\big((2k+1)(\tfrac{\pi}{2}-\theta)\big)=(-1)^k\sin\!\big((2k+1)\theta\big),
+\label{eq:grovercheb}
+\end{equation}
+whose square is the success probability \eqref{eq:grover}. Grover's algorithm is QSP with trivial phases, that is, with a Chebyshev polynomial. Its tendency to overshoot is the oscillation of that polynomial.
+
+\subsection{Degree Is Cost} \label{sec:degree}
+
+The degree $d$ equals the number of signal calls, so the degree of the best bounded approximation is the price of a function. Smooth functions are cheap and sharp ones are expensive. Three targets recur in this report.
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Oscillation.} The Jacobi--Anger expansion
+  \begin{equation}
+  \cos(tx)=J_0(t)+2\sum_{k\ge1}(-1)^kJ_{2k}(t)\,T_{2k}(x),\qquad
+  \sin(tx)=2\sum_{k\ge0}(-1)^kJ_{2k+1}(t)\,T_{2k+1}(x)
+  \label{eq:ja}
+  \end{equation}
+  converges faster than exponentially once the index exceeds $t$. The degree is $\bigO(t+\log(1/\varepsilon))$.
+  \item \textbf{Inverse.} The function $1/x$ diverges at zero, but on $[-1,-1/\kappa]\cup[1/\kappa,1]$ it is approximated by
+  \begin{equation}
+  g_\kappa(x)=\frac{1}{2}\cdot\frac{1-e^{-(3\kappa x)^2}}{\kappa x},
+  \label{eq:ginv}
+  \end{equation}
+  which is odd, smooth and equal to $1/(2\kappa x)$ up to a relative error $e^{-9}\approx1.2\cdot10^{-4}$ at $\abs{x}=1/\kappa$. The degree grows linearly in $\kappa$.
+  \item \textbf{Step.} A step at $\tau$ smoothed over a width $\delta$ is
+  \begin{equation}
+  h_{\tau,\delta}(x)=\tfrac12\Big(1+\operatorname{erf}\big(2(\abs{x}-\tau)/\delta\big)\Big),
+  \label{eq:step}
+  \end{equation}
+  which is even. The degree is $\bigO(\tfrac1\delta\log\tfrac1\varepsilon)$ as long as $\varepsilon$ exceeds about $e^{-4\tau^2/\delta^2}$, the size of the kink of $\abs{x}$ at zero; in the experiments that size is below $2\cdot10^{-5}$ and $\varepsilon=10^{-2}$.
+\end{enumerate}
+
+Figure~\ref{fig:degree} shows the degrees measured with the project code, defined as the smallest degree at which Chebyshev interpolation meets the tolerance on a grid of 4{,}001 points.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_degree_smoothness.pdf}
+\caption[Degree against the sharpness of the target]{Degree against the parameter that makes each target sharper. Data: \code{e5_degrees.csv}, \code{e6_degrees.csv}, \code{e11_pca_degrees.csv}.}
+\label{fig:degree}
+\end{figure}
+
+\subsection{Finding the Phases} \label{sec:phases}
+
+The phases are found on a classical computer. The project fits them directly (Algorithm~\ref{alg:phases}). The unknowns are the $d+1$ phases, the data are the target values on the $d+1$ Chebyshev nodes, and the loss is the sum of squared errors of $\Re P$. SciPy's BFGS routine minimises the loss from several random starting points and the best result is kept. Because $\Re P$ is a polynomial of degree at most $d$, agreement with $f$ on $d+1$ nodes would imply agreement everywhere if $f$ were also such a polynomial; for other targets the Chebyshev nodes keep the error between nodes small.
+
+\begin{algorithm}[H]
+\caption{Phase finding by least squares (\code{find_phases})}
+\label{alg:phases}
+\begin{algorithmic}[1]
+\Require real target $f$ of parity $d\bmod2$ with $\abs{f}\le1$; degree $d$; number of restarts
+\State $x_j\gets\cos\frac{(2j+1)\pi}{2(d+1)}$ for $j=0,\dots,d$ \Comment{Chebyshev nodes}
+\State $\mathcal{L}(\Phi)\gets\sum_j\big(\Re\,\bra{0}U_\Phi(x_j)\ket{0}-f(x_j)\big)^2$ \Comment{signal $R(x)$ in place of $W(x)$}
+\For{each restart}
+  \State draw $\Phi$ uniformly from $[-\pi,\pi]^{d+1}$
+  \State minimise $\mathcal{L}$ with BFGS from $\Phi$; keep the result if it is the best so far
+\EndFor
+\State \Return best $\Phi$ and $\max_x\abs{\Re P(x)-f(x)}$ on a grid of 2{,}001 points
+\end{algorithmic}
+\end{algorithm}
+
+The method is short and sufficient for degree 10. It is not the method of choice for large degrees: the loss has many local minima and the cost of numerical gradients grows with $d$. Table~\ref{tab:phasemethods} places it among the alternatives. Only the first row is used in this project.
+
+\Needspace{15\baselineskip}
+{\small
+\begin{longtable}{|L{0.24}|L{0.375}|L{0.38}|}
+\caption{Methods for computing QSP phases.} \label{tab:phasemethods}\\
+\hline
+\textbf{Method} & \textbf{Idea} & \textbf{Strength and limit} \\ \hline
+\endfirsthead
+\hline
+\textbf{Method} & \textbf{Idea} & \textbf{Strength and limit} \\ \hline
+\endhead
+Least squares with BFGS (this project) & Fit $\Re P$ on Chebyshev nodes & Short code; small degrees only \\ \hline
+QSPPACK\cite{r23} & Optimise symmetric phases from a fixed start & Degrees above $10^4$ in double precision \\ \hline
+Factorisation\cite{r22} & Find roots and peel off factors & Proven; needs high-precision arithmetic \\ \hline
+pyqsp\cite{r5} & Open-source package & Convenient cross-check; not run here \\ \hline
+Generalised QSP\cite{r24} & $SU(2)$ rotations in place of $Z$ rotations & No parity condition; a different circuit \\ \hline
+\end{longtable}
+}
+
+\subsection{Block-Encoding: a Matrix inside a Unitary} \label{sec:block}
+
+A quantum computer applies unitaries, and a data matrix is generally not unitary. The solution is to make it a block of a larger unitary.
+
+\begin{definition}[Block-encoding\cite{r4}]
+A unitary $U_A$ on $k$ ancilla qubits and a system register is an $(\alpha,k,\varepsilon)$-block-encoding of $A$ if
+\begin{equation}
+\norm{A-\alpha\,(\bra{0}^{\otimes k}\otimes I)\,U_A\,(\ket{0}^{\otimes k}\otimes I)}\le\varepsilon .
+\end{equation}
+\end{definition}
+
+Since a block of a unitary has norm at most 1, the normalisation must satisfy $\alpha\ge\norm{A}-\varepsilon$. For a Hermitian matrix with $\norm{A}\le1$ one ancilla is enough:
+\begin{equation}
+U_A=\begin{pmatrix}A&\sqrt{I-A^2}\\ \sqrt{I-A^2}&-A\end{pmatrix}.
+\label{eq:UA}
+\end{equation}
+The matrix is Hermitian, and because $A$ commutes with $\sqrt{I-A^2}$ one finds $U_A^2=I$, so it is also unitary. Figure~\ref{fig:block} shows the block structure and the corresponding measurement, whose success probability is given by \eqref{eq:postselect}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[baseline=(m.center)]
+  \matrix (m) [matrix of math nodes,nodes={minimum width=21mm,minimum height=11mm,anchor=center,draw=qink},column sep=-\pgflinewidth,row sep=-\pgflinewidth] {
+   |[fill=qsoft,draw=qblue,very thick]| A & \sqrt{I-A^2} \\
+   \sqrt{I-A^2} & -A \\ };
+  \node[font=\footnotesize,text=qink,above=0.5mm of m-1-1] {ancilla $0$};
+  \node[font=\footnotesize,text=qink,above=0.5mm of m-1-2] {ancilla $1$};
+  \node[font=\footnotesize,text=qink,left=1mm of m-1-1] {$0$};
+  \node[font=\footnotesize,text=qink,left=1mm of m-2-1] {$1$};
+\end{tikzpicture}
+\hspace{12mm}
+\begin{quantikz}[row sep=5mm,column sep=6mm]
+\lstick{$\ket{0}$} & \gate[2,style={fill=qsoft,draw=qblue}]{U_A} & \meter{} & \setwiretype{n}\rstick[2]{outcome $0$: $\dfrac{A\ket{\psi}}{\norm{A\ket{\psi}}}$} \\
+\lstick{$\ket{\psi}$} & & & 
+\end{quantikz}
+\caption[Reflection block-encoding and post-selection]{Left: the reflection block-encoding \eqref{eq:UA}. Right: applying $A$ by post-selecting the ancilla on $0$.}
+\label{fig:block}
+\end{figure}
+
+For a general matrix written as a combination of unitaries, $A=\sum_jc_jU_j$ with $c_j>0$ (phases are absorbed in $U_j$), the LCU construction\cite{r27} uses
+\begin{equation}
+\PREP\ket{0}=\sum_j\sqrt{\frac{c_j}{\norm{c}_1}}\,\ket{j},\qquad
+\SELECT=\sum_j\ket{j}\!\bra{j}\otimes U_j ,
+\end{equation}
+and $\PREP^\dagger\cdot\SELECT\cdot\PREP$ is a block-encoding of $A$ with $\alpha=\norm{c}_1$ (Figure~\ref{fig:lcu}).
+
+\begin{figure}[H]
+\centering
+\begin{quantikz}[row sep=5mm,column sep=6mm]
+\lstick{$\ket{0}^{\otimes k}$} & \qwbundle{k} & \gate{\PREP} & \gate[2,style={fill=qsoft,draw=qblue}]{\SELECT} & \gate{\PREP^\dagger} & \meter{} \\
+\lstick{$\ket{\psi}$} & & & & & \rstick{$\propto A\ket{\psi}$ if all zero}
+\end{quantikz}
+\caption{Block-encoding a linear combination of unitaries.}
+\label{fig:lcu}
+\end{figure}
+
+\subsection{One QSP per Eigenvalue} \label{sec:lanes}
+
+This section contains the central argument. Replace the signal in a QSP sequence by $U_A$ and the one-qubit phase by the same phase on the ancilla:
+\begin{equation}
+U_\Phi(A)=\big(e^{i\phi_0Z}\otimes I\big)\prod_{k=1}^{d}U_A\,\big(e^{i\phi_kZ}\otimes I\big).
+\label{eq:qsvt}
+\end{equation}
+
+\begin{theorem}[QSVT for a Hermitian matrix] \label{thm:qsvt}
+Let $A=\sum_j\lambda_j\ket{v_j}\!\bra{v_j}$ be Hermitian with $\norm{A}\le1$, and let $U_A$ be the block-encoding \eqref{eq:UA}. Let $P$ be the polynomial produced by the phases $\Phi$ in the reflection convention. Then the top-left block of $U_\Phi(A)$ is $P(A)=\sum_jP(\lambda_j)\ket{v_j}\!\bra{v_j}$.
+\end{theorem}
+
+\begin{proof}
+Fix an eigenvector $\ket{v}$ with eigenvalue $\lambda$ and consider $\mathcal{H}_\lambda=\mathrm{span}\{\ket{0}\ket{v},\ket{1}\ket{v}\}$. Since $\sqrt{I-A^2}\ket{v}=\sqrt{1-\lambda^2}\ket{v}$,
+\begin{align}
+U_A\ket{0}\ket{v}&=\lambda\ket{0}\ket{v}+\sqrt{1-\lambda^2}\,\ket{1}\ket{v},\\
+U_A\ket{1}\ket{v}&=\sqrt{1-\lambda^2}\,\ket{0}\ket{v}-\lambda\ket{1}\ket{v}.
+\end{align}
+Thus $U_A$ maps $\mathcal{H}_\lambda$ to itself, and in the basis $(\ket{0}\ket{v},\ket{1}\ket{v})$ it is exactly the reflection $R(\lambda)$ of \eqref{eq:signals}. The gate $e^{i\phi Z}\otimes I$ also preserves $\mathcal{H}_\lambda$ and acts there as $e^{i\phi Z}$, with the same $\phi$ for every eigenvector. The restriction of \eqref{eq:qsvt} to $\mathcal{H}_\lambda$ is therefore the one-qubit QSP sequence evaluated at $x=\lambda$, and
+\[
+(\bra{0}\otimes I)\,U_\Phi(A)\,(\ket{0}\otimes I)\ket{v}=P(\lambda)\ket{v}.
+\]
+The eigenvectors form a basis, so the block is $\sum_jP(\lambda_j)\ket{v_j}\!\bra{v_j}=P(A)$.
+\end{proof}
+
+A swimming pool is a helpful picture (Figure~\ref{fig:lanes}). Each eigenvector has its own lane; $U_A$ never crosses a rope; and the phases are announced to all lanes at once, because the phase gate touches only the ancilla. Every lane runs the same program at its own value of $x$. No eigenvalue is ever computed: the circuit transforms the spectrum without knowing it.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+  \foreach \i/\lab/\x in {1/1/0,2/2/4.6,3/n/9.9}{
+    \node[sbox,minimum width=38mm] (s\i) at (\x,0) {$\mathrm{span}\{\ket{0}\ket{v_\lab},\ket{1}\ket{v_\lab}\}$};
+    \node[gbox,minimum width=38mm,below=of s\i] (r\i) {$U_A\equiv R(\lambda_\lab)$};
+    \node[wbox,minimum width=38mm,below=of r\i] (p\i) {QSP at $x=\lambda_\lab$\\gives $P(\lambda_\lab)$};
+    \draw[flow] (s\i)--(r\i); \draw[flow] (r\i)--(p\i);
+  }
+  \node at (7.25,-1.2) {$\cdots$};
+  \node[box,minimum width=70mm,below=9mm of p2,xshift=3mm] (sum) {$\sum_jP(\lambda_j)\ket{v_j}\!\bra{v_j}=P(A)$};
+  \foreach \i in {1,2,3} \draw[flow] (p\i.south) -- (sum);
+  \node[font=\footnotesize\itshape,text=qink,above=2mm of s2] {same phases $\phi_0,\dots,\phi_d$ in every lane};
+\end{tikzpicture}
+\caption[One QSP per eigenvalue]{One QSP per eigenvalue. Each two-dimensional space is invariant, and all of them run in parallel in one circuit.}
+\label{fig:lanes}
+\end{figure}
+
+\subsection{General Matrices} \label{sec:general}
+
+If $A=\sum_j\sigma_j\ket{w_j}\!\bra{v_j}$ is not Hermitian, $U_A$ maps the two-dimensional space of the right singular vector $v_j$ to that of the left singular vector $w_j$. The sequence must return, so $U_A$ and $U_A^\dagger$ alternate. The existence of matching two-dimensional spaces follows from Jordan's lemma or, equivalently, from the cosine--sine decomposition\cite{r21}. The result is
+\begin{equation}
+(\bra{0}\otimes I)\,U_\Phi\,(\ket{0}\otimes I)=P^{(SV)}(A),
+\label{eq:qsvtgen}
+\end{equation}
+with the singular value transformation \eqref{eq:svt}. Chapter~7 uses a second route: the Hermitian dilation
+\begin{equation}
+H=\begin{pmatrix}0&X\\ X^{\mathsf T}&0\end{pmatrix}
+\label{eq:dilation}
+\end{equation}
+has eigenvalues $\pm\sigma_j$ and zeros, so Theorem~\ref{thm:qsvt} applies to any real matrix $X$ with $\norm{X}\le1$, which scaling always achieves.
+
+\subsection{From the Formula to a Circuit} \label{sec:circuit}
+
+Four steps separate \eqref{eq:qsvt} from a circuit.
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{One ancilla.} By \eqref{eq:rz}, each phase is $R_Z(-2\phi)$ on the ancilla.
+  \item \textbf{Several ancillas.} The phase must act as $e^{i\phi}$ when all ancillas are 0 and as $e^{-i\phi}$ otherwise. An extra qubit in $\ket{0}$ is flipped when all ancillas are 0, rotated by $e^{-i\phi Z}=R_Z(2\phi)$, and flipped back (Figure~\ref{fig:projphase}). Note the sign: after the flip, the ``all zero'' case is the state $\ket{1}$.
+  \item \textbf{Gate order.} The rightmost factor of \eqref{eq:qsvt} acts first, so the phases are appended from $\phi_d$ to $\phi_0$.
+  \item \textbf{Real part.} $P$ is complex. Since $R$ is a real matrix, conjugation of the whole sequence only flips the signs of the phases, so
+  \begin{equation}
+  \Re P(A)=\tfrac12\big(P_{\Phi}(A)+P_{-\Phi}(A)\big).
+  \label{eq:realpart}
+  \end{equation}
+  The average is an LCU of two unitaries: one more qubit in $\ket{+}$ selects the sign of the phases, and that qubit is post-selected as well (Figure~\ref{fig:realpart}). The calls to $U_A$ are shared, so the query count does not change, but the success probability drops from $\norm{P(A)\ket{\psi}}^2$ to $\norm{\Re P(A)\ket{\psi}}^2$.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{quantikz}[row sep=4mm,column sep=6mm]
+\lstick{extra $\ket{0}$} & \targ{} & \gate{R_Z(2\phi)} & \targ{} & \\
+\lstick[2]{ancillas} & \octrl{-1} & & \octrl{-1} & \\
+& \octrl{-1} & & \octrl{-1} &
+\end{quantikz}
+\caption[The phase rotation for several ancillas]{The phase rotation for several ancillas. Open circles are controls on $0$.}
+\label{fig:projphase}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{quantikz}[row sep=4mm,column sep=6mm]
+\lstick{$\ket{0}$} & \gate{H} & \octrl{1} & \ctrl{1} & \gate{H} & \meter{} \\
+\lstick{ancilla $\ket{0}$} & & \gate[2,style={fill=qsoft,draw=qblue}]{U_{\Phi}(A)} & \gate[2,style={fill=qwarm,draw=qorange}]{U_{-\Phi}(A)} & & \meter{} \\
+\lstick{$\ket{\psi}$} & & & & & \rstick{$\propto\Re P(A)\ket{\psi}$ if both are $0$}
+\end{quantikz}
+\caption[Extracting the real part]{Extracting the real part, drawn as two controlled sequences for clarity. In practice the two share their calls to $U_A$ and only the signs of the rotations are controlled.}
+\label{fig:realpart}
+\end{figure}
+
+\subsection{What QSVT Costs}
+
+For a block-encoding with normalisation $\alpha$, transforming $A$ by a polynomial of degree $d$ in $A/\alpha$ uses $d$ calls to $U_A$ (and $U_A^\dagger$ when $A$ is not Hermitian), $d+1$ phase rotations, and one ancilla in addition to those of $U_A$ if there are several. If the target is bounded by a small number, the success probability is small and amplitude amplification is needed. Three quantities therefore describe a QSVT algorithm: the degree, the normalisation, and the success probability. The experiments report all three where they are available.

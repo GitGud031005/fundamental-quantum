@@ -1,0 +1,243 @@
+\newpage
+\section{Results}
+
+Unless stated otherwise, values are those of the committed data and notebooks; all were reproduced in the re-run (Appendix~C).
+
+\subsection{Foundations and Grover Search}
+
+The three foundation checks pass. Projecting on the positive part of $\ket{0}\!\bra{0}-\ket{+}\!\bra{+}$ gives a success probability of $0.8536=\cos^2(\pi/8)$. The smallest eigenvalue of the partially transposed Werner state is $+7.5\cdot10^{-7}$ at $p=1/3-10^{-6}$ and $-7.5\cdot10^{-7}$ at $p=1/3+10^{-6}$, as $(1-3p)/4$ predicts. The post-selection probability of Example~\ref{ex:post} is $0.13$.
+
+For Grover search with $N=64$, the simulated success probability matches \eqref{eq:grover} to $1.7\cdot10^{-16}$ for $M=1$ and $5.6\cdot10^{-16}$ for $M=3$ (Figure~\ref{fig:grover}). The best iteration counts are $k^*=6$ and $k^*=3$, with success $0.9966$ and $0.9981$. Measured on Aer with 20{,}000 shots, the case $M=1$, $k^*=6$ gives a frequency of $0.9967$, inside the interval $0.9966\pm0.0012$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig_grover.pdf}
+\caption[Grover success probability for $N=64$]{Grover success probability for $N=64$. Past $k^*$ the probability falls again (E3).}
+\label{fig:grover}
+\end{figure}
+
+\subsection{QSP on One Qubit}
+
+\subsubsection{Zero phases}
+
+With all phases zero the sequence reproduces $T_3$, $T_6$ and $T_9$ with largest errors $8.2\cdot10^{-16}$, $1.9\cdot10^{-15}$ and $2.5\cdot10^{-15}$ (Figure~\ref{fig:cheb}). This is the first test that any QSP code should pass, because it exercises the signal, the product order and the parity before any optimisation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig_chebyshev.pdf}
+\caption{Zero phases give Chebyshev polynomials (D1).}
+\label{fig:cheb}
+\end{figure}
+
+\subsubsection{Phases for a cosine}
+
+The target is $f(x)=0.8\cos(3x)$ at degree 10. Its maximum on 4{,}001 points is $0.8$, so it satisfies the bound. Algorithm~\ref{alg:phases} returns 11 phases in the reflection convention (Table~\ref{tab:phases} in Appendix~A) with largest error $1.97\cdot10^{-6}$ on 2{,}001 points (Figure~\ref{fig:fit}), well below the criterion $10^{-4}$. The time is machine dependent: $7.3$~s in the committed notebook and $1.0$~s in the re-run.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_phase_fit.pdf}
+\caption[Target and fitted polynomial for $0.8\cos(3x)$]{Top: target and $\Re P$ from the 11 fitted phases. Bottom: the difference, multiplied by $10^6$ (E1).}
+\label{fig:fit}
+\end{figure}
+
+Two further measurements show what limits the fit (Figure~\ref{fig:limits}). First, Chebyshev interpolation of the same target at degree 10 has error $7.2\cdot10^{-7}$, smaller than the fit. Continuing the optimisation from the saved phases with a gradient tolerance of $10^{-12}$ brings the fit to $6.9\cdot10^{-7}$. The committed error is therefore set by the default stopping rule of the optimiser, not by the polynomial degree. Second, with the default rule the errors of the eight restarts range from $2.0\cdot10^{-6}$ to $1.8\cdot10^{-4}$, and one of the eight misses the criterion. With a gradient tolerance of $10^{-8}$ all eight meet it, with a largest error of $1.6\cdot10^{-5}$, so the miss has the same cause.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_fit_limits.pdf}
+\caption[What limits the phase fit]{Left: error of Chebyshev interpolation of $0.8\cos(3x)$ against the degree, with the fitted phases at $d=10$. Right: error after each of the eight BFGS restarts with the default stopping rule.}
+\label{fig:limits}
+\end{figure}
+
+\subsection{QSVT on a Matrix}
+
+\subsubsection{The circuit}
+
+The test matrix $A$ is a random real symmetric $4\times4$ matrix scaled so that $\norm{A}=1/1.1$. Its eigenvalues are $-0.7137$, $-0.4621$, $-0.1263$ and $0.9091$. The eleven phases of Demo~1 are reused unchanged. The circuit (Figure~\ref{fig:circuit}) has three qubits, with the ancilla on $q_2$, ten calls to $U_A$ and eleven $R_Z$ gates.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_qsvt_circuit.pdf}
+\caption[The QSVT circuit drawn by Qiskit]{The QSVT circuit drawn by Qiskit. Wires $q_0$ and $q_1$ hold the system; $q_2$ is the ancilla. The angle under each $R_Z$ is $-2\phi_k$, starting from $\phi_{10}$.}
+\label{fig:circuit}
+\end{figure}
+
+Table~\ref{tab:demo2} gives the six checks. The second one is the numerical form of the proof of Theorem~\ref{thm:qsvt}: for each eigenvector the $2\times2$ block of $U_A$ equals $R(\lambda)$, and nothing leaks out of the invariant space.
+
+\Needspace{16\baselineskip}
+{\small
+\begin{longtable}{|L{0.48}|L{0.27}|L{0.245}|}
+\caption{Checks of the QSVT implementation (D2 and E7).} \label{tab:demo2}\\
+\hline
+\textbf{Check} & \textbf{Measured} & \textbf{Criterion} \\ \hline
+\endfirsthead
+\hline
+\textbf{Check} & \textbf{Measured} & \textbf{Criterion} \\ \hline
+\endhead
+$\norm{U_AU_A^\dagger-I}_F$ & $3.8\cdot10^{-15}$ & $<10^{-12}$ \\ \hline
+$2\times2$ block against $R(\lambda)$, largest of four & $2.4\cdot10^{-15}$ & $<10^{-12}$ \\ \hline
+$\norm{\Re U_\Phi(A)_{\mathrm{top\text{-}left}}-0.8\cos(3A)}$ & $1.17\cdot10^{-6}$ & $<10^{-4}$ \\ \hline
+Circuit operator against the matrix product & $9.5\cdot10^{-16}$ & $<10^{-10}$ \\ \hline
+Frequency of ancilla $=0$, 20{,}000 shots & $0.5223$ & $0.5217\pm0.0106$ \\ \hline
+Fidelity of the post-selected state & $1.000000000000$ & $>1-10^{-10}$ \\ \hline
+\end{longtable}
+}
+
+The matrix error $1.17\cdot10^{-6}$ is below the scalar error $1.97\cdot10^{-6}$. This must be so: the error of a matrix function is the largest scalar error over the four eigenvalues, and the scalar error was maximised over the whole interval.
+
+\subsubsection{The measured probability}
+
+The circuit applies the complex polynomial $P(A)$, and the probability of reading 0 on the ancilla is $\norm{P(A)\ket{\psi}}^2$ with $\ket{\psi}=\ket{++}$. Writing $\ket{\psi}$ in the eigenbasis turns this into a weighted sum over lanes, given in Table~\ref{tab:lanes}. Keeping only the real part, by the construction \eqref{eq:realpart}, would lower the probability to $0.3290$. That step was not built; the averaging identity was checked numerically and reproduces $0.8\cos(3A)$ with the same error of $1.17\cdot10^{-6}$. Figure~\ref{fig:eigen} shows why the two probabilities differ: the imaginary part of $P$ is not small. It also depends on the phase solution. The eight restarts with a gradient tolerance of $10^{-8}$ agree on $\Re P$ but give success probabilities between $0.455$ and $0.837$. The value $0.5217$ thus belongs to the saved phases, whereas $0.3290$ depends only on the target.
+
+\Needspace{15\baselineskip}
+{\small
+\begin{longtable}{|C{0.16}|C{0.20}|C{0.20}|C{0.22}|C{0.215}|}
+\caption{Success probability as a sum over eigenvalues.} \label{tab:lanes}\\
+\hline
+$\lambda_j$ & weight $\abs{\langle v_j|\psi\rangle}^2$ & $\abs{P(\lambda_j)}^2$ & $(\Re P(\lambda_j))^2$ & target $f(\lambda_j)^2$ \\ \hline
+\endfirsthead
+\hline
+$\lambda_j$ & weight $\abs{\langle v_j|\psi\rangle}^2$ & $\abs{P(\lambda_j)}^2$ & $(\Re P(\lambda_j))^2$ & target $f(\lambda_j)^2$ \\ \hline
+\endhead
+$-0.7137$ & $0.3806$ & $0.2861$ & $0.1865$ & $0.1865$ \\ \hline
+$-0.4621$ & $0.1503$ & $0.4629$ & $0.0215$ & $0.0215$ \\ \hline
+$-0.1263$ & $0.1994$ & $0.9392$ & $0.5525$ & $0.5525$ \\ \hline
+$0.9091$ & $0.2697$ & $0.5784$ & $0.5363$ & $0.5363$ \\ \hline
+\multicolumn{2}{|c|}{weighted sum} & $0.5217$ & $0.3290$ & $0.3290$ \\ \hline
+\end{longtable}
+}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_qsvt_eigen.pdf}
+\caption[Real and imaginary part of $P$ at the eigenvalues]{Real and imaginary part of $P$ for the eleven phases, with the four eigenvalues of $A$. The real part is the target; the imaginary part is whatever this phase solution leaves, bounded by unitarity through $\abs{\Im P}\le\sqrt{1-f^2}$.}
+\label{fig:eigen}
+\end{figure}
+
+\subsection{Fixed-point Search} \label{sec:fixedpoint}
+
+Equation \eqref{eq:grovercheb} says that Grover search is QSP at $x=\sqrt a$ with the polynomial $T_{2k+1}$. Yoder, Low and Chuang\cite{r25} keep the sequence and change the phases so that, with odd length $L$ and failure parameter $\delta$, the success probability becomes
+\begin{equation}
+P_L(a)=1-\delta^2\,T_L\!\Big(T_{1/L}(1/\delta)\sqrt{1-a}\Big)^2 .
+\label{eq:ylc}
+\end{equation}
+Here $T_{1/L}(y)=\cosh\big(\operatorname{arccosh}(y)/L\big)$. The argument of $T_L$ is at most 1 exactly when $a\ge\tanh^2\!\big(\operatorname{arccosh}(1/\delta)/L\big)$, and then $P_L(a)\ge1-\delta^2$. For $\delta=0.1$ and a target width $w=0.05$, the smallest odd length is $L=15$, whose guarantee already starts at $a=0.0388$.
+
+Figure~\ref{fig:fixed} compares this with Grover search at $k=7$. On the 174 grid points with $a\ge0.05$, the fixed-point success never falls below $0.9900$, whereas Grover's falls to $2\cdot10^{-5}$ near $a=0.165$. The closed form was checked against a simulation of the phases in the two-dimensional plane, with error $1.9\cdot10^{-14}$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig_fixed_point.pdf}
+\caption[Grover and fixed-point search]{Grover and fixed-point search with seven iterations each (E4).}
+\label{fig:fixed}
+\end{figure}
+
+The comparison counts iterations. A Grover iteration uses the phase oracle once. A fixed-point iteration uses a \emph{partial} phase $e^{i\beta}$ on the marked states; if only a bit oracle is available, this takes one call to compute the mark and one to erase it, so the fixed-point sequence makes $L-1=14$ oracle calls against 7. The factor of two does not change the scaling, $\bigO(\log(1/\delta)/\sqrt w)$. Below $a=0.0388$ the guarantee is lost, and for $a\lesssim0.018$ the fixed-point curve lies under Grover's. What fixed-point search buys is that $a$ need not be known, as long as it is not too small.
+
+\subsection{Hamiltonian Simulation} \label{sec:ham}
+
+A random symmetric $8\times8$ Hamiltonian with $\norm{H}=1$ is simulated for times $t=1,\dots,32$ with target error $10^{-3}$. QSVT approximates $\cos(tx)$ and $\sin(tx)$, each to $5\cdot10^{-4}$, by the interpolants of Section~\ref{sec:degree}; the reported degree is the larger of the two. Truncating the series \eqref{eq:ja} at the same tolerance gives the same degrees up to parity, except for the sine at $t=32$, where 41 suffices instead of 43. Product formulas split $H$ into its diagonal and off-diagonal parts. Table~\ref{tab:ham} and Figure~\ref{fig:trotter} show the counts.
+
+\Needspace{16\baselineskip}
+{\small
+\begin{longtable}{|C{0.10}|C{0.22}|C{0.22}|C{0.22}|C{0.235}|}
+\caption[Hamiltonian simulation: degree and steps]{Hamiltonian simulation: polynomial degree and product-formula steps (E5). The last column estimates the calls of a full QSVT simulation, see text.} \label{tab:ham}\\
+\hline
+$t$ & degree, error $10^{-3}$ & first-order steps & second-order steps & estimated $U_A$ calls \\ \hline
+\endfirsthead
+\hline
+$t$ & degree, error $10^{-3}$ & first-order steps & second-order steps & estimated $U_A$ calls \\ \hline
+\endhead
+1 & 5 & 274 & 9 & 27 \\ \hline
+2 & 6 & 691 & 20 & 33 \\ \hline
+4 & 9 & 1{,}514 & 39 & 51 \\ \hline
+8 & 15 & 2{,}965 & 102 & 87 \\ \hline
+16 & 24 & 4{,}932 & 269 & 141 \\ \hline
+32 & 43 & 12{,}525 & 742 & 255 \\ \hline
+\end{longtable}
+}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_trotter.pdf}
+\caption[Hamiltonian simulation: counts for error $10^{-3}$]{Counts needed for error $10^{-3}$ (E5). The vertical axis mixes units: polynomial degree for QSVT, steps for product formulas.}
+\label{fig:trotter}
+\end{figure}
+
+The headline comparison, 43 against 12{,}525 at $t=32$, needs three qualifications.
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{One polynomial is not the whole simulation.} The operator $e^{-iHt}=\cos(Ht)-i\sin(Ht)$ combines an even and an odd polynomial. In the standard construction both are implemented and added by LCU, which gives $\tfrac12e^{-iHt}$, and one round of oblivious amplitude amplification\cite{r28}, which uses that circuit three times, restores the factor. At $t=32$ the degrees are 42 and 43, so a full simulation makes about $3(42+43)=255$ calls. Interpolating an even or odd function can return a polynomial one degree lower than requested, and the last column of Table~\ref{tab:ham} uses the true degrees. This estimate is not a measurement. It is still about one third of the 742 second-order steps, but for $t\le4$ it exceeds them.
+  \item \textbf{A call is not a step.} A first-order step contains two matrix exponentials, a second-order step effectively two after merging. A call to $U_A$ is a block-encoding of $H$, whose cost depends on how $H$ is given.
+  \item \textbf{The bound and the observation differ.} The first-order commutator bound\cite{r26} is $t^2\norm{[A,B]}/(2\varepsilon)$ steps. Here $\norm{[A,B]}=0.630$, so the bound is 315 at $t=1$, close to the measured 274, but 322{,}352 at $t=32$, twenty-six times the measured 12{,}525. Over the last three times the measured slope is $1.04$ for the first-order formula and $1.43$ for the second-order formula, instead of the worst-case $2$ and $1.5$. The instance is easier than the worst case.
+\end{enumerate}
+
+The slope of the QSVT degree over the same times is $0.76$. It tends to 1 only when $t$ dominates the additive term $\log(1/\varepsilon)$. Some of the interpolants exceed 1, by at most $4.0\cdot10^{-4}$; this is below the tolerance, and dividing by $1+\varepsilon$ restores the bound.
+
+\subsection{Linear Systems} \label{sec:linsys}
+
+Solving $Ax=b$ applies the inverse function to the spectrum. The smoothed inverse without the factor $\tfrac12$ in \eqref{eq:ginv} reaches $1.914$ and violates the bound; no phases exist for it. With the factor the maximum is $0.957$ (Figure~\ref{fig:inverse}). This error occurred during development, and it is the reason why the bound is checked before every fit.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_inverse.pdf}
+\caption[The smoothed inverse and its degree]{Left: the smoothed inverse with and without the factor $0.5$. Right: minimum degree against the condition number (E6).}
+\label{fig:inverse}
+\end{figure}
+
+Test matrices have eigenvalues of both signs with magnitudes spread geometrically over $[1/\kappa,1]$. The solution is recovered as $2\kappa\,g_\kappa(A)b$. Table~\ref{tab:linsys} shows that the degree is close to $13.3\,\kappa$ and that the relative error stays near $10^{-3}$.
+
+\Needspace{15\baselineskip}
+{\small
+\begin{longtable}{|C{0.10}|C{0.13}|C{0.13}|C{0.16}|C{0.16}|C{0.155}|C{0.16}|}
+\caption[Linear systems: degree, error and probability]{Linear systems: degree, error and post-selection probability (E6). The probability depends on the random right-hand side.} \label{tab:linsys}\\
+\hline
+$\kappa$ & degree & degree$/\kappa$ & error, $4\times4$ & error, $8\times8$ & prob., $4\times4$ & prob., $8\times8$ \\ \hline
+\endfirsthead
+\hline
+$\kappa$ & degree & degree$/\kappa$ & error, $4\times4$ & error, $8\times8$ & prob., $4\times4$ & prob., $8\times8$ \\ \hline
+\endhead
+2 & 27 & 13.5 & $1.71\cdot10^{-3}$ & $8.47\cdot10^{-4}$ & 0.1284 & 0.1596 \\ \hline
+4 & 53 & 13.3 & $1.29\cdot10^{-3}$ & $1.57\cdot10^{-3}$ & 0.0946 & 0.0960 \\ \hline
+8 & 107 & 13.4 & $1.20\cdot10^{-3}$ & $1.98\cdot10^{-3}$ & 0.1604 & 0.0646 \\ \hline
+16 & 213 & 13.3 & $1.79\cdot10^{-3}$ & $1.70\cdot10^{-3}$ & 0.0497 & 0.0365 \\ \hline
+32 & 427 & 13.3 & $1.45\cdot10^{-3}$ & $2.13\cdot10^{-3}$ & 0.1305 & 0.0214 \\ \hline
+\end{longtable}
+}
+
+The degree is linear in $\kappa$ because both the tolerance $10^{-3}$ on $g_\kappa$ and the smoothing constant 3 in \eqref{eq:ginv} are held fixed. A fixed absolute error $\varepsilon$ on $1/x$ itself requires a tolerance of $\varepsilon/(2\kappa)$ and a smoothing constant of order $\sqrt{\log(\kappa/\varepsilon)}$; together they give the factor $\log(\kappa/\varepsilon)$ of the theory. The post-selection probability can be as small as order $1/\kappa^2$, so a solver that succeeds with constant probability multiplies the degree by up to $\bigO(\kappa)$ rounds of amplitude amplification. The quantity $13.3\,\kappa$ is thus the cost of one attempt, not of a solution.
+
+\subsection{Search Cannot Be Faster} \label{sec:or}
+
+After $T$ queries every outcome probability of a quantum algorithm is a polynomial of degree at most $2T$ in the input bits\cite{r34}. If an algorithm computes OR on $N$ bits with error at most $1/3$, averaging over permutations gives a polynomial $q$ of degree at most $2T$ in the number of ones $k$, with $\abs{q(0)}\le1/3$ and $\abs{q(k)-1}\le1/3$ for $k=1,\dots,N$. The smallest degree for which such a $q$ exists is found by linear programming in the Chebyshev basis: the constraints are linear in the coefficients.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_or.pdf}
+\caption[Polynomial lower bound for OR]{Left: a feasible polynomial of degree 6 for $N=64$. It must climb from at most $1/3$ to at least $2/3$ in one step and then stay in the band. Right: the minimum degree (E8).}
+\label{fig:or}
+\end{figure}
+
+The minimum degrees for $N=16$, $64$ and $256$ are $3$, $6$ and $11$, so $d/\sqrt N$ is $0.750$, $0.750$ and $0.688$: nearly constant while $N$ grows sixteen-fold. The data agree with the theorem that the degree is $\Theta(\sqrt N)$\cite{r35}, which gives $T\ge d/2=\Omega(\sqrt N)$ queries. Three sizes do not prove a scaling; the theorem does, and the experiment shows its constant.
+
+\Needspace{18\baselineskip}
+\subsection{One Table, Five Results}
+
+Table~\ref{tab:five} collects the results of this chapter and anticipates the filter of Chapter~7. The circuit of Section~\ref{sec:circuit} is the same in the first four rows; the last row is a statement about all circuits.
+
+{\small
+\begin{longtable}{|L{0.16}|L{0.19}|L{0.20}|L{0.215}|L{0.23}|}
+\caption{One circuit, four algorithms, and one lower bound.} \label{tab:five}\\
+\hline
+\textbf{Task} & \textbf{Polynomial} & \textbf{Degree} & \textbf{Method replaced} & \textbf{Measured here} \\ \hline
+\endfirsthead
+\hline
+\textbf{Task} & \textbf{Polynomial} & \textbf{Degree} & \textbf{Method replaced} & \textbf{Measured here} \\ \hline
+\endhead
+Fixed-point search & YLC, from $T_L$ & $\bigO(\log(1/\delta)/\sqrt w)$ & Grover, overshoots & $\ge0.99$ for $a\ge0.05$, $L=15$ \\ \hline
+Hamiltonian simulation & $\cos(tx)$, $\sin(tx)$ & $\bigO(t+\log(1/\varepsilon))$ & Product formulas & Degree 43 (about 255 calls); 742 and 12{,}525 steps at $t=32$ \\ \hline
+Linear systems & smoothed $1/(2\kappa x)$ & $\bigO(\kappa\log(\kappa/\varepsilon))$ & HHL, $\mathrm{poly}(1/\varepsilon)$ & about $13.3\,\kappa$ per attempt \\ \hline
+Eigenvalue filter & smoothed step & $\bigO(\tfrac1\delta\log\tfrac1\varepsilon)$ & Phase estimation & about $5/\delta$ (Chapter 7) \\ \hline
+OR, lower bound & approximation of OR & $\Theta(\sqrt N)$ & --- & $d/\sqrt N\approx0.7$ \\ \hline
+\end{longtable}
+}

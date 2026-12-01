@@ -1,0 +1,32 @@
+E1 max|Re P - f| on 2001 points = 1.972e-06
+restart max errors: 2.0e-06, 1.6e-05, 1.1e-05, 8.9e-05, 3.8e-05, 2.1e-05, 1.8e-04, 1.6e-05
+Chebyshev interpolation error: d=2:3.88e-01, d=4:3.49e-02, d=6:1.54e-03, d=8:4.07e-05, d=10:7.19e-07, d=12:9.13e-09, d=14:8.73e-11, d=16:6.61e-13
+phases polished with gtol=1e-12: max error 6.94e-07
+restart max errors with gtol=1e-8: 6.5e-07, 2.1e-06, 1.0e-05, 1.3e-05, 3.4e-06, 1.2e-05, 1.3e-05, 1.6e-05
+eigenvalues -0.7137, -0.4621, -0.1263, 0.9091
+weights 0.3806, 0.1503, 0.1994, 0.2697
+|P|^2 0.2861, 0.4629, 0.9392, 0.5784 | (Re P)^2 0.1865, 0.0215, 0.5525, 0.5363
+p(complex P) for the eight gtol=1e-8 solutions: 0.5217, 0.5576, 0.4619, 0.7540, 0.4771, 0.8371, 0.4976, 0.4554
+p(complex P) = 0.5217, p(real part) = 0.3290
+E4: Grover min on a>=0.05 = 2.0e-05, fixed-point min = 0.9900
+E4: guarantee starts at w = tanh^2(arccosh(1/delta)/L) = 0.0388
+E5 slope of qsvt_degree_1e-3 over the last three times: 0.76
+E5 slope of trotter1_steps over the last three times: 1.04
+E5 slope of trotter2_steps over the last three times: 1.43
+E5 t=1: deg cos 4, deg sin 5, sum 9, times three for one round of oblivious amplification 27
+E5 t=2: deg cos 6, deg sin 5, sum 11, times three for one round of oblivious amplification 33
+E5 t=4: deg cos 8, deg sin 9, sum 17, times three for one round of oblivious amplification 51
+E5 t=8: deg cos 14, deg sin 15, sum 29, times three for one round of oblivious amplification 87
+E5 t=16: deg cos 24, deg sin 23, sum 47, times three for one round of oblivious amplification 141
+E5 t=32: deg cos 42, deg sin 43, sum 85, times three for one round of oblivious amplification 255
+E5 ||[A,B]|| = 0.6296; commutator bound t^2||[A,B]||/(2 eps): t=1 -> 315, t=32 -> 322352
+E6 max|g| kappa=8: 1.914 before, 0.957 after
+E6 kappa=2: interpolant max 0.9570
+E6 kappa=4: interpolant max 0.9570
+E6 kappa=8: interpolant max 0.9571
+E6 kappa=16: interpolant max 0.9571
+E6 kappa=32: interpolant max 0.9571
+E11 delta=0.3: degree 16, max|p| = 1.0045, projector error 4.48e-03, after dividing by max|p| 8.93e-03
+E11 delta=0.2: degree 26, max|p| = 1.0059, projector error 4.40e-03, after dividing by max|p| 1.03e-02
+E11 delta=0.1: degree 50, max|p| = 1.0066, projector error 4.16e-03, after dividing by max|p| 1.07e-02
+E11 delta=0.05: degree 95, max|p| = 1.0065, projector error 3.90e-03, after dividing by max|p| 8.46e-03

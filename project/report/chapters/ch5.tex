@@ -1,0 +1,94 @@
+\newpage
+\section{Experimental Design and Implementation}
+
+\subsection{Software Architecture}
+
+The code is deliberately small. One module holds all numerical routines; one script runs the experiments that take longer than a live demonstration allows and stores them as CSV files; five notebooks run the remaining experiments and check the stored ones (Figure~\ref{fig:arch}). Demo~4 also recomputes E10 to E12 live, with random data of its own; where the two sets of values differ, the report says which one is quoted.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm and 8mm]
+  \node[sbox,text width=40mm] (src) {\textbf{src/qsvt\_demo.py}\\QSP, phases, block-encoding, QSVT circuit, Trotter, search, big-data helpers};
+  \node[gbox,text width=46mm,right=of src] (mk) {\textbf{scripts/make\_data.py}\\E3--E6, E8, E10--E12};
+  \node[gbox,text width=28mm,right=of mk] (data) {\textbf{data/}\\CSV files, saved phases};
+  \node[wbox,text width=26mm,below=14mm of src,xshift=-12mm] (d0) {\textbf{Demo 0}\\foundations, Grover};
+  \node[wbox,text width=26mm,right=3mm of d0] (d1) {\textbf{Demo 1}\\QSP phases};
+  \node[wbox,text width=26mm,right=3mm of d1] (d2) {\textbf{Demo 2}\\QSVT circuit, Aer};
+  \node[wbox,text width=26mm,right=3mm of d2] (d3) {\textbf{Demo 3}\\algorithms};
+  \node[wbox,text width=26mm,right=3mm of d3] (d4) {\textbf{Demo 4}\\big data};
+  \draw[flow] (src)--(mk); \draw[flow] (mk)--(data);
+  \draw[flow] (src.south) -- ++(0,-5mm) -| (d0.north);
+  \draw[flow] (src.south) -- ++(0,-5mm) -| (d1.north);
+  \draw[flow] (src.south) -- ++(0,-5mm) -| (d2.north);
+  \draw[flow] (data.south) -- ++(0,-5mm) -| (d3.north);
+  \draw[flow] (data.south) -- ++(0,-5mm) -| (d4.north);
+  \draw[flow] (d1.south) -- ++(0,-4mm) -| node[pos=0.25,below,font=\footnotesize] {phases} (d2.south);
+\end{tikzpicture}
+\caption[Structure of the project code]{Structure of the project code. All five notebooks import the module; for Demos 3 and 4 only the arrow from the stored data is drawn. Demo~1 saves the phases that Demo~2 reuses.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Core Functions}
+
+Table~\ref{tab:functions} lists the functions that carry the theory of Chapter~4. The central ones are reproduced in Appendix~B.
+
+\Needspace{16\baselineskip}
+{\small
+\begin{longtable}{|L{0.26}|L{0.22}|L{0.515}|}
+\caption{Core functions of the module.} \label{tab:functions}\\
+\hline
+\textbf{Function} & \textbf{Implements} & \textbf{Note} \\ \hline
+\endfirsthead
+\hline
+\textbf{Function} & \textbf{Implements} & \textbf{Note} \\ \hline
+\endhead
+\code{qsp} & Equation \eqref{eq:qsp} & The convention ($W$ or $R$) is an argument \\ \hline
+\code{find_phases} & Algorithm~\ref{alg:phases} & SciPy BFGS, 8 restarts by default \\ \hline
+\code{check_bounded} & $\abs{f}\le1$ & Grid of 4{,}001 points \\ \hline
+\code{block_encode} & Equation \eqref{eq:UA} & Ancilla is the highest-index qubit \\ \hline
+\code{qsvt_matrix} & Equation \eqref{eq:qsvt} & Dense reference for the circuit \\ \hline
+\code{qsvt_circuit} & Section~\ref{sec:circuit} & Gates appended from $\phi_d$ to $\phi_0$ \\ \hline
+\code{min_degree} & Section~\ref{sec:degree} & Chebyshev interpolation, degree below 800 \\ \hline
+\code{g_inv}, \code{smooth_step} & Equations \eqref{eq:ginv}, \eqref{eq:step} & The step is multiplied by 0.999 \\ \hline
+\code{ylc_success}, \code{ylc_phases} & Section~\ref{sec:fixedpoint} & Closed form and phases of fixed-point search \\ \hline
+\code{trotter_steps} & Section~\ref{sec:ham} & Doubling, then binary search on the step count \\ \hline
+\code{or_min_degree} & Section~\ref{sec:or} & Feasibility by linear programming \\ \hline
+\code{hermitian_dilation} & Equation \eqref{eq:dilation} & Used by regression and PCA \\ \hline
+\end{longtable}
+}
+
+\subsection{Experiments and Pass Criteria}
+
+Table~\ref{tab:experiments} lists the experiments. The identifiers are those of the repository, where E2 and E9 are not used; D1 and D2 denote checks of Demos 1 and 2 that carry no number there. The main claims have a numerical criterion, and the corresponding checks print \code{PASS} or \code{FAIL}; E5 and the degree law of E6 are reported without a threshold.
+
+\Needspace{16\baselineskip}
+{\small
+\begin{longtable}{|L{0.07}|L{0.395}|L{0.29}|L{0.24}|}
+\caption{Experiments and their pass criteria.} \label{tab:experiments}\\
+\hline
+\textbf{ID} & \textbf{What is tested} & \textbf{Setting} & \textbf{Criterion} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{What is tested} & \textbf{Setting} & \textbf{Criterion} \\ \hline
+\endhead
+E0 & Helstrom value, Werner threshold, post-selection & One and two qubits & Error $<10^{-12}$; sign change at $p=1/3\pm10^{-6}$ \\ \hline
+E3 & Grover iteration is a rotation & $N=64$, $M\in\{1,3\}$, $k\le12$; Aer at $k^*$ & Error $<10^{-10}$; frequency within $3\sigma$ \\ \hline
+D1 & Zero phases give $T_d$; sign of $R_Z$ & $d=3,6,9$ & Error $<10^{-12}$ \\ \hline
+E1 & Phases for $0.8\cos(3x)$ & $d=10$, 8 restarts & Maximum error $<10^{-4}$ \\ \hline
+D2 & Block-encoding, invariant spaces, $f(A)$, circuit & $4\times4$ matrix, 3 qubits & $10^{-12}$, $10^{-12}$, $10^{-4}$, $10^{-10}$ \\ \hline
+E7 & Post-selection probability and state & 20{,}000 shots on Aer & Frequency within $3\sigma$; fidelity $>1-10^{-10}$ \\ \hline
+E4 & Fixed-point search & $w=0.05$, $\delta=0.1$, $L=15$ & Success $\ge0.99$ for all $a\ge w$ \\ \hline
+E5 & Hamiltonian simulation & Random $8\times8$, $t\le32$, error $10^{-3}$ & Scaling reported \\ \hline
+E6 & Linear systems & $\kappa=2,\dots,32$; $4\times4$ and $8\times8$ & $\abs{g}\le1$; degree law reported \\ \hline
+E8 & Lower bound for OR & $N=16,64,256$ & Spread of $d/\sqrt N$ below $1.5$ \\ \hline
+E10 & Least squares & $12\times4$ data, $\kappa=2,4,8$ & Relative error $<10^{-2}$ \\ \hline
+E11 & PCA filter & $16\times16$ data, $\delta=0.3,\dots,0.05$ & Spread of $d\,\delta$ below $1.5$ \\ \hline
+E12 & Cost of loading & $N=256,512,1024$ & Rank 5: ratio $\le\sqrt5$ \\ \hline
+\end{longtable}
+}
+
+A frequency is compared with theory through its standard deviation. For probability $p$ and $n$ shots, $\sigma=\sqrt{p(1-p)/n}$, and the check passes if the measured frequency lies within $3\sigma$ of $p$.
+
+\subsection{Reproducibility} \label{sec:repro}
+
+All random numbers come from one generator with seed 1234, and the simulator uses the same seed. For this report every experiment was run again from the committed code in a separate copy, and the new CSV files were compared with the committed ones line by line. Seven of the eight files are identical. The eighth, \code{e4_success.csv}, differs only in a diagnostic column that stores a rounding error ($1.92\cdot10^{-14}$ against $1.83\cdot10^{-14}$). The five notebooks were also run again: 22 checks print \code{PASS}, and one prints \code{FAIL} as intended, because it demonstrates the unscaled inverse of Section~\ref{sec:linsys}. Appendix~C lists the two sets of numbers.

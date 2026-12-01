@@ -14,6 +14,7 @@ Demo code for the 30-minute, 3-speaker talk: QSP, block-encoding, QSVT circuits 
 | `scripts/build_notebooks.py` | Regenerates the five notebooks |
 | `data/` | Saved phases and experiment results |
 | `slides/qsvt-slides.html` / `.pdf` | The 47-slide deck, built with the `educational-dark-design` skill. Plan: `slides/slide-content-spec.md`; rebuild with `slides/make_slide_charts.py` then `slides/build_deck.py` |
+| `report/` | The written report in the HCMUT LaTeX template: `qsvt-report.pdf` and its sources. Rebuild the figures with `report/scripts/make_figures.py`, then run `latexmk -pdf -outdir=build main.tex` in `report/` |
 
 ## Run
 

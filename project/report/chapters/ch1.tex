@@ -1,0 +1,89 @@
+\newpage
+\section{Introduction}
+
+\subsection{Motivations}
+
+A recommendation system with one million users and one million items is described by a rating matrix with $10^{12}$ entries. Most of what a data system does with such a matrix is linear algebra. Four tasks illustrate the point:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Regression} computes $\beta=X^{+}y$, a pseudo-inverse applied to a vector.
+  \item \textbf{Principal component analysis} keeps the directions that belong to the largest singular values of $X$.
+  \item \textbf{Recommendation} samples from a low-rank approximation of the rating matrix.
+  \item \textbf{Search} finds the marked rows among $N$ records.
+\end{itemize}
+
+Each task applies a function to a matrix: an inverse, a step, a low-rank filter or an amplification. The quantum algorithms behind such functions were discovered separately and look unrelated. Grover search\cite{r1} rotates in a plane, Hamiltonian simulation\cite{r2} approximates a matrix exponential, and the algorithm of Harrow, Hassidim and Lloyd\cite{r3} inverts a matrix through phase estimation.
+
+The quantum singular value transformation\cite{r4} replaces this collection with one construction. A matrix $A$ is embedded in a unitary, the unitary is applied $d$ times, and $d+1$ single-qubit rotations placed around the applications determine which polynomial of degree $d$ acts on the singular values of $A$. Martyn, Rossi, Tan and Chuang\cite{r5} call the result a ``grand unification'' of quantum algorithms. This report rebuilds that unification from the beginning, checks each step numerically, and asks what it is worth for big data.
+
+\subsection{Objectives}
+
+The overall objective is to explain QSVT well enough to implement it, to verify the implementation, and to judge its consequences for data processing. It is pursued through the five research questions of Table~\ref{tab:rq}.
+
+\Needspace{15\baselineskip}
+{\small
+\begin{longtable}{|L{0.10}|L{0.895}|}
+\caption{Research questions.} \label{tab:rq}\\
+\hline
+\textbf{ID} & \textbf{Question} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Question} \\ \hline
+\endhead
+RQ0 & Which mathematics is enough to understand QSVT, and which part of quantum theory does QSVT leave out? \\ \hline
+RQ1 & Why does a sequence of one-qubit rotations produce a polynomial, and why does the same sequence apply that polynomial to a whole matrix? \\ \hline
+RQ2 & Which polynomial degree does each task need, and is that degree optimal? \\ \hline
+RQ3 & How do the resulting algorithms compare with the methods they replace? \\ \hline
+RQ4 & What does QSVT give a big-data system once loading the data and reading the answer are counted? \\ \hline
+\end{longtable}
+}
+
+\subsection{Scope}
+
+The report covers the theory of QSP and QSVT, a Python implementation on top of Qiskit\cite{r6}, and numerical experiments on a noiseless simulator. Three boundaries apply throughout.
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item One QSVT circuit is built and measured: a $4\times4$ matrix transformed by a degree-10 polynomial on three qubits.
+  \item Fixed-point search is simulated in its two-dimensional plane. Hamiltonian simulation, linear systems, regression and PCA are studied at the level of the polynomial: the required degree is computed, and the polynomial is applied to the matrix with numerical linear algebra. This gives exactly what the top-left block of an ideal QSVT circuit would give, but it is not a circuit run.
+  \item Data matrices are synthetic and no larger than $16\times16$ after embedding. The only larger matrices, up to $1024\times1024$, are used to measure a norm ratio.
+\end{enumerate}
+
+\subsection{Significance of the Project}
+
+\subsubsection{Significance from the Practical Perspectives}
+
+The practical contribution is a small code base in which each step of QSVT can be run and checked in seconds, together with an account of which data problems could benefit. The account separates the cost that QSVT counts, calls to the block-encoding, from the costs it does not count.
+
+\subsubsection{Significance from the Scientific Perspectives}
+
+The scientific contribution is a verified path from one-qubit rotations to matrix functions. The main claims are paired with measurements and explicit pass criteria. Re-running the work and checking its polynomials against the hypotheses of the theorems exposed several points where a convenient statement was too strong. Section~\ref{sec:threats} reports them.
+
+\subsection{Overview of the Approach}
+
+Figure~\ref{fig:pipeline} shows the pipeline that the report follows. The upper row is classical design work: a data task is written as a function of a matrix, the function is approximated by a polynomial with absolute value at most 1, and phases are computed for the polynomial. The lower row is quantum execution, which is the same for every task.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[sbox,text width=24mm] (task) {\textbf{Data task}\\regression, PCA, search};
+  \node[sbox,text width=24mm,right=of task] (fun) {\textbf{Function}\\$1/x$, step, $T_{2k+1}$};
+  \node[sbox,text width=26mm,right=of fun] (poly) {\textbf{Polynomial}\\degree $d$, parity, $|p|\le1$};
+  \node[sbox,text width=24mm,right=of poly] (ph) {\textbf{Phases}\\$\phi_0,\dots,\phi_d$};
+  \node[wbox,text width=24mm,below=15mm of ph] (circ) {\textbf{Circuit}\\$d$ calls to $U_A$, $d+1$ rotations};
+  \node[wbox,text width=26mm,left=of circ] (be) {\textbf{Block-encoding}\\$A$ inside $U_A$};
+  \node[wbox,text width=24mm,left=of be] (load) {\textbf{Loading}\\data into $U_A$};
+  \node[wbox,text width=24mm,left=of load] (out) {\textbf{Read-out}\\a state or a summary value};
+  \draw[flow] (task)--(fun); \draw[flow] (fun)--(poly); \draw[flow] (poly)--(ph);
+  \draw[flow] (ph)--(circ);
+  \draw[flow] (load)--(be); \draw[flow] (be)--(circ);
+  \draw[flow] (circ.south) -- ++(0,-6mm) -| (out.south);
+  \node[font=\footnotesize\itshape,text=qink,anchor=south west] at ([yshift=1mm]task.north west) {classical design, once per task};
+  \node[font=\footnotesize\itshape,text=qink,anchor=south west] at ([yshift=1mm]out.north west) {quantum execution, the same for every task};
+\end{tikzpicture}
+\caption[From a data task to a QSVT circuit]{From a data task to a QSVT circuit. Only the polynomial changes between tasks.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Report Structure}
+
+Chapters~2 and 3 give the background and related work. Chapter~4 develops the theory, Chapter~5 the implementation, and Chapter~6 the results. Chapter~7 turns to big data, and Chapter~8 answers the research questions and concludes. The appendices give the phases, the core code and the reproduction record.
