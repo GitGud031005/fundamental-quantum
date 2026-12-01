@@ -5,7 +5,7 @@ The deck is built with the `educational-dark-design` skill (`.claude/skills/` at
 - **Length:** 42 minutes of content (four live demos, 8 minutes in total) plus 3 minutes of buffer; Q&A is separate.
 - **Language:** English slides (`<html lang="en">`); the speaker script is English with a Vietnamese version of every block.
 - **Demos:** run in the notebooks at the ▶ marks. Demo 3 is backup only; its numbers are on slides 30–34.
-- **Placeholders to fill:** team name and advisor (slide 1), team email (slide 47).
+- **Team and advisor (slide 1):** Team Qubit · Advisor: Prof. Thoai Nam. The closing slide (47) has no team email.
 - **Status column:** kept from the 30-minute deck, changed, or new.
 
 | # | Layout | Speaker | Starts | Key message | Figure / numbers | Status |
