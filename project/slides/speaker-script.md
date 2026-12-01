@@ -228,9 +228,9 @@
 
 ### Slide 30 — Fixed-point never overshoots · 27:10 (70 s)
 
-**EN:** Start with search. Grover is QSP at x equal to square root of a, where a is the fraction of solutions, and its polynomial is T_{2k+1}. The grey curve shows the known weakness: if you do not know a, you overshoot, and the success probability swings down to zero. Yoder, Low and Chuang chose a different polynomial. With the same 7 oracle calls, the cyan curve stays above 0.99 for every a above 0.05, without knowing a. Change the polynomial, change the behaviour.
+**EN:** Start with search. Grover is QSP at x equal to square root of a, where a is the fraction of solutions, and its polynomial is T_{2k+1}. The grey curve shows the known weakness: if you do not know a, you overshoot, and the success probability swings down to zero. Yoder, Low and Chuang chose a different polynomial. With the same 7 iterations, the cyan curve stays above 0.99 for every a above 0.05, without knowing a. Change the polynomial, change the behaviour.
 
-**VI:** Bắt đầu với tìm kiếm. Grover là QSP tại x bằng căn của a, với a là tỉ lệ nghiệm, và đa thức của nó là T_{2k+1}. Đường xám cho thấy điểm yếu quen thuộc: nếu không biết a thì sẽ quay quá, xác suất thành công rơi về 0. Yoder, Low và Chuang chọn một đa thức khác. Với cùng 7 lần gọi oracle, đường cyan luôn trên 0,99 với mọi a lớn hơn 0,05 mà không cần biết a. Đổi đa thức là đổi hành vi.
+**VI:** Bắt đầu với tìm kiếm. Grover là QSP tại x bằng căn của a, với a là tỉ lệ nghiệm, và đa thức của nó là T_{2k+1}. Đường xám cho thấy điểm yếu quen thuộc: nếu không biết a thì sẽ quay quá, xác suất thành công rơi về 0. Yoder, Low và Chuang chọn một đa thức khác. Với cùng 7 vòng lặp, đường cyan luôn trên 0,99 với mọi a lớn hơn 0,05 mà không cần biết a. Đổi đa thức là đổi hành vi.
 
 ### Slide 31 — Hamiltonian simulation · 28:20 (70 s)
 

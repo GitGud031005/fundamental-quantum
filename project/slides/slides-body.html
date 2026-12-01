@@ -224,7 +224,7 @@
   <h2 class="title">Two signal conventions</h2>
   <div class="zz">
     <div class="it"><div class="h3">W(x) convention</div><p>W(x) = e<sup>i arccos(x) X</sup>. The QSP theorem is stated this way, and zero phases give T<sub>d</sub>.</p></div>
-    <div class="it"><div class="h3">R(x) convention</div><p>R(x) is a reflection, used by block-encodings. R = −i·e<sup>iπZ/4</sup>·W·e<sup>iπZ/4</sup>: only a global phase apart.</p></div>
+    <div class="it"><div class="h3">R(x) convention</div><p>R(x) is a reflection, used by block-encodings. R = −i·e<sup>iπZ/4</sup>·W·e<sup>iπZ/4</sup>: fixed Z rotations and a global phase apart.</p></div>
   </div>
 </section>
 
@@ -469,7 +469,7 @@
   <svg class="deco" style="left:-83.8px;top:461.5px;width:164.2px;height:164.2px"><use href="#m1c"/></svg>
   <h2 class="title">Fixed-point never overshoots</h2>
   <div class="fig"><img class="fig-img" src="assets/e4_fixed_point.png" alt="Success probability versus a: Grover oscillates, fixed-point stays above 0.99"></div>
-  <p class="figcap">Same 7 oracle calls each. Demo 3, cell 1; Yoder, Low, Chuang (2014).</p>
+  <p class="figcap">Same 7 iterations each. Demo 3, cell 1; Yoder, Low, Chuang (2014).</p>
   <div class="side">
     <div class="kv"><div class="v">≥ 0.99</div><p>for every a ≥ 0.05, without knowing a</p></div>
     <p>Grover is QSP at x = √a with T<sub>2k+1</sub>. Change the polynomial, change the behaviour.</p>
