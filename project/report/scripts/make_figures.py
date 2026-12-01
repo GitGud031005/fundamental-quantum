@@ -350,6 +350,12 @@ for dl_, dg in zip(dl, e11["degree"].astype(int)):
     e_raw = np.linalg.norm(q.f_of_A(lambda x: C.chebval(x, c), Hd)[16:, 16:] - Pt, 2)
     e_res = np.linalg.norm(q.f_of_A(lambda x: C.chebval(x, c) / mx, Hd)[16:, 16:] - Pt, 2)
     note(f"E11 delta={dl_}: degree {dg}, max|p| = {mx:.4f}, projector error {e_raw:.2e}, after dividing by max|p| {e_res:.2e}")
+ratios = []
+for dl_ in (0.3, 0.2, 0.1):
+    d0 = q.min_degree(q.smooth_step(0.5, dl_), 1e-2)
+    for fac in (2, 4, 8):
+        ratios.append(q.min_degree(q.smooth_step(0.5 / fac, dl_ / fac), 1e-2) / d0 / fac)
+note(f"step degree after loading factors 2, 4, 8, relative to the factor: {min(ratios):.2f} to {max(ratios):.2f}")
 fig, axs = plt.subplots(1, 2, figsize=(FULL, 2.6), width_ratios=[1.35, 1])
 xx = np.linspace(0, 1, 1200)
 fs = q.smooth_step(0.5, 0.1)

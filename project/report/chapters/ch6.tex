@@ -209,7 +209,7 @@ The degree is linear in $\kappa$ because both the tolerance $10^{-3}$ on $g_\kap
 
 \subsection{Search Cannot Be Faster} \label{sec:or}
 
-After $T$ queries every outcome probability of a quantum algorithm is a polynomial of degree at most $2T$ in the input bits\cite{r34}. If an algorithm computes OR on $N$ bits with error at most $1/3$, averaging over permutations gives a polynomial $q$ of degree at most $2T$ in the number of ones $k$, with $\abs{q(0)}\le1/3$ and $\abs{q(k)-1}\le1/3$ for $k=1,\dots,N$. The smallest degree for which such a $q$ exists is found by linear programming in the Chebyshev basis: the constraints are linear in the coefficients.
+After $T$ queries every outcome probability of a quantum algorithm is a polynomial of degree at most $2T$ in the input bits\cite{r34}. If an algorithm computes OR on $N$ bits with error at most $1/3$, averaging over permutations gives a polynomial $q$ of degree at most $2T$ in the number of ones $k$, with $\abs{q(0)}\le1/3$ and $\abs{q(k)-1}\le1/3$ for $k=1,\dots,N$. The smallest degree for which such a $q$ exists is found by linear programming in the Chebyshev basis, since the constraints are linear in the coefficients (Figure~\ref{fig:or}).
 
 \begin{figure}[H]
 \centering

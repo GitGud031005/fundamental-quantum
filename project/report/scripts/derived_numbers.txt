@@ -30,3 +30,4 @@ E11 delta=0.3: degree 16, max|p| = 1.0045, projector error 4.48e-03, after divid
 E11 delta=0.2: degree 26, max|p| = 1.0059, projector error 4.40e-03, after dividing by max|p| 1.03e-02
 E11 delta=0.1: degree 50, max|p| = 1.0066, projector error 4.16e-03, after dividing by max|p| 1.07e-02
 E11 delta=0.05: degree 95, max|p| = 1.0065, projector error 3.90e-03, after dividing by max|p| 8.46e-03
+step degree after loading factors 2, 4, 8, relative to the factor: 1.06 to 1.27

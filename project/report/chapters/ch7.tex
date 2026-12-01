@@ -1,7 +1,7 @@
 \newpage
 \section{QSVT for Big Data}
 
-This chapter answers RQ4. It first writes five data tasks as polynomials, then tests two of them, and finally counts what the degree leaves out.
+This chapter answers RQ4. It first writes five data tasks as polynomials (Table~\ref{tab:tasks}), then tests two of them, and finally counts what the degree leaves out.
 
 \subsection{Data Tasks as Polynomials}
 
@@ -143,7 +143,7 @@ QSVT counts calls to the block-encoding. It does not count the cost of building 
 
 \subsubsection{Loading}
 
-With the data structure of Kerenidis and Prakash\cite{r39} in QRAM, a classical matrix has a block-encoding with $\alpha=\norm{A}_F$. Since QSVT then transforms $A/\norm{A}_F$, every singular value is smaller by $\norm{A}_F/\norm{A}$ than with an ideal encoding. For the inverse the degree grows by the same factor; for the step it grows slightly more, by 6 to 25\,\% in our tests, because the threshold also moves towards zero. Experiment E12 measures it (Figure~\ref{fig:loading}): for Gaussian matrices it is $8.04$, $11.49$ and $16.05$ at $N=256$, $512$ and $1024$, matching the law $\sqrt N/2$ that follows from $\norm{A}_F\approx N$ and $\norm{A}\approx2\sqrt N$. For rank-5 matrices it stays at about $2$, below $\sqrt5$.
+With the data structure of Kerenidis and Prakash\cite{r39} in QRAM, a classical matrix has a block-encoding with $\alpha=\norm{A}_F$. Since QSVT then transforms $A/\norm{A}_F$, every singular value is smaller by $\norm{A}_F/\norm{A}$ than with an ideal encoding. For the inverse the degree grows by the same factor; for the step it grows slightly more, by 6 to 27\,\% for factors 2 to 8, because the threshold also moves towards zero. Experiment E12 measures it (Figure~\ref{fig:loading}): for Gaussian matrices it is $8.04$, $11.49$ and $16.05$ at $N=256$, $512$ and $1024$, matching the law $\sqrt N/2$ that follows from $\norm{A}_F\approx N$ and $\norm{A}\approx2\sqrt N$. For rank-5 matrices it stays at about $2$, below $\sqrt5$.
 
 \begin{figure}[H]
 \centering
@@ -163,6 +163,8 @@ The output is the state $\ket{x}$, normalised and stored in amplitudes. Reading 
 Fast loading is an assumption about access to the data. Tang\cite{r40} observed that the classical counterpart, sampling rows and entries in proportion to their squared magnitude, is powerful enough to match the quantum recommendation algorithm up to a polynomial slowdown. Chia et al.\cite{r41} extended this to singular value transformations of low-rank matrices.
 
 \subsection{Who Wins, and When}
+
+Table~\ref{tab:wins} puts the costs side by side.
 
 \Needspace{12\baselineskip}
 {\small
